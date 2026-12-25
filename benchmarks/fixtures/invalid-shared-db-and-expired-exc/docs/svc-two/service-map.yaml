@@ -1,0 +1,12 @@
+service:
+  name: svc-two
+  owned_aggregates: [SharedAgg]
+dependencies:
+  sync: []
+  storage:
+    - type: postgres
+      name: shared_db
+      owned_by: svc-two
+events:
+  published: []
+  consumed: []

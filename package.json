@@ -1,6 +1,6 @@
 {
   "name": "decomposition-pattern",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Multi-agent ensemble framework for AI-assisted product development (OpenSpec v2.4.2)",
   "engines": {
@@ -11,6 +11,8 @@
     "setup:clean": "node scripts/setup.mjs --detect --clean",
     "init:platforms": "node scripts/generate-platform-skills.mjs",
     "validate": "node scripts/validate-registry.mjs",
+    "validate:arch": "node scripts/validate-architecture.mjs",
+    "benchmark": "node benchmarks/run.mjs",
     "openspec": "openspec",
     "openspec:update": "openspec update",
     "openspec:validate": "openspec validate --all --strict --report findings",
@@ -20,6 +22,7 @@
     "prototype:dev": "npm run dev --prefix prototype"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "^2.4.2"
+    "@fission-ai/openspec": "^2.4.2",
+    "yaml": "^2.9.0"
   }
 }

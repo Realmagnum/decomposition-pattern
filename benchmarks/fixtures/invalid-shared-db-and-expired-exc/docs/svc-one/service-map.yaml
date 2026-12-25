@@ -1,0 +1,17 @@
+service:
+  name: svc-one
+  owned_aggregates: [SharedAgg]
+dependencies:
+  sync: []
+  storage:
+    - type: postgres
+      name: shared_db
+      owned_by: svc-one
+events:
+  published: []
+  consumed: []
+exceptions:
+  - rule: DET-006
+    reason: "Temporary migration"
+    approved_by: "@Realmagnum"
+    expires: "2025-01-01"

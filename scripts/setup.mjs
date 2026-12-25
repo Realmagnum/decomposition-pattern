@@ -23,7 +23,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 
 const PROTECTED_DIRS = new Set(['.agents', '.project']);
-const GENERATED_SKILLS = ['build-product', 'verify-product'];
+const GENERATED_SKILLS = ['build-product', 'verify-product', 'investigate-feature'];
 
 function parseArgs(argv) {
   const args = {

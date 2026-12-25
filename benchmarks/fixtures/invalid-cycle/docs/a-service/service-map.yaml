@@ -1,0 +1,8 @@
+service:
+  name: a-service
+  owned_aggregates: [A]
+dependencies:
+  sync: [b-service]
+events:
+  published: []
+  consumed: []

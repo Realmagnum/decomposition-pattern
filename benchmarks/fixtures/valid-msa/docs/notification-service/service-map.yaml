@@ -1,0 +1,33 @@
+service:
+  name: notification-service
+  domain: notifications
+  language: typescript
+  owned_aggregates:
+    - Notification
+api:
+  endpoints: []
+dependencies:
+  sync:
+    - order-service
+  storage:
+    - type: postgres
+      name: app_notifications
+      owned_by: notification-service
+events:
+  published:
+    - topic: notification.audit.v1
+      write_path: outbox
+  consumed:
+    - topic: order.created.v1
+      dedup_key: event_id
+      on_duplicate: ignore
+edge_cases:
+  - id: EC-002
+    description: Duplicate order.created.v1 event is ignored
+    test: tests/notify.test.ts
+exceptions:
+  - rule: DET-005
+    scope: { topic: "notification.audit.v1" }
+    reason: "External audit stream"
+    approved_by: "@Realmagnum"
+    expires: "2030-12-31"

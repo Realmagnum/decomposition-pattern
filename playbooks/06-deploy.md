@@ -7,6 +7,7 @@
 
 - `.project/deploy.json` filled during batch approvals
 - `.ssh/` key present if remote (never commit)
+- Pre-write check & rollback plan prepared per `build-product/references/agent-contract.md`
 
 ## Production ports
 

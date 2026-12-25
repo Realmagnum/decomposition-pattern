@@ -7,16 +7,18 @@
 
 Run after `tests.frontend === "passed"` (or standalone via `/verify-product`):
 
-1. **OpenSpec strict validation:**
+1. **Deterministic & OpenSpec validation:**
    ```bash
+   npm run validate:arch
    npm run openspec:validate
    ```
-   (runs `openspec validate --strict --report findings`)
-2. **Contract & Edge-Case Verification:** check 401/403 auth, 404 handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states.
-3. **Measurable Optimization Loop (max 3 iterations):**
+2. **5 Conformance Passes:** Wiring, Emission, Threading, Dedup, Evidence (`Requirement → file:line → Test`).
+3. **Contract & Edge-Case Verification:** check 401/403 auth, 404 handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states.
+4. **Measurable Optimization Loop (max 3 iterations):**
    - Measure `pageLoadMs` (< `state.targets.pageLoadMs`, default `500`), `apiP95Ms` (< `200`), `consoleErrors` (`0`).
    - Fix root causes and **problem classes** (add regression tests), not one-off symptoms.
-4. Append `[VERIFY]` entry to `.project/board.md` and set `state.verification.status = "passed"`.
+   - If still failing after 3 iterations, escalate using `build-product/references/handoff.md`.
+5. Record `verification.reviewMode` (`"independent"` in fresh subagent, `"self-only"` in `inline-role`), `verification.conformance`, and append `[VERIFY]` to `.project/board.md`.
 
 ## 2. Policy & Reasoning Checker (`13-checker`, Auto Mode)
 

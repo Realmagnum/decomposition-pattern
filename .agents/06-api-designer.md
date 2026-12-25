@@ -23,6 +23,7 @@ Design OpenAPI specs and database schemas per microservice. Consolidate gateway 
 
 - `docs/{service}/api.yaml` for each service
 - `docs/{service}/db.md` for each service
+- `docs/{service}/service-map.yaml` (from `templates/docs/service-map.yaml`, when `services.length >= 2`)
 - `docs/api-gateway.yaml` (gateway consolidation phase)
 
 ## Task prompt template (per service)

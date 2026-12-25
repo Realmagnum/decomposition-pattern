@@ -79,20 +79,42 @@ function verifyProductSkillBody(tool) {
 name: verify-product
 description: >-
   Independent fresh-context verification and policy check for OpenSpec specs, APIs, UI,
-  security boundaries, and measurable SLO targets.
+  5 Conformance Passes, security boundaries, and measurable SLO targets.
   Use when user invokes /verify-product or after implementation phases.
 ---
 
 # Verify Product — ${tool.name}
 
-Run independent verification in a **fresh context** (do not carry implementer assumptions).
+Run independent verification in a **fresh context** (do not carry implementer assumptions; set \`reviewMode: "self-only"\` if single-session).
 
 ## Instructions
 
-1. Load [.agents/12-verifier.md](${r('.agents/12-verifier.md')}) — independent verification & measurable target loop
+1. Load [.agents/12-verifier.md](${r('.agents/12-verifier.md')}) — 5 Conformance Passes & measurable target loop
 2. Load [.agents/13-checker.md](${r('.agents/13-checker.md')}) — policy & reasoning audit against \`PRODUCT.md\`, \`DESIGN.md\`, \`SECURITY.md\`
 3. Load [playbooks/08-verification-and-routines.md](${r('playbooks/08-verification-and-routines.md')})
-4. Read \`.project/state.json\` and \`.project/board.md\`, run \`npm run openspec:validate\`, and record \`VERIFY\` / \`CHECK\` entries.
+4. Run \`npm run validate:arch\` and \`npm run openspec:validate\`, then record \`VERIFY\` / \`CHECK\` entries in \`.project/board.md\`.
+`;
+}
+
+function investigateFeatureSkillBody(tool) {
+  const r = (p) => relFromSkill(tool.skillsDir, p);
+  return `---
+name: investigate-feature
+description: >-
+  Read-only pre-code feature investigation for existing multi-service projects:
+  9-dimension clarify-gate, event/dedup tracing, sequence diagram, and edge_cases[] plan.
+  Use when user invokes /investigate-feature or asks to plan a cross-service feature.
+---
+
+# Investigate Feature — ${tool.name}
+
+Strictly **read-only** on application code and contracts. Follow [build-product/references/agent-contract.md](${r('build-product/references/agent-contract.md')}).
+
+## Instructions
+
+1. Load [playbooks/09-investigate-feature.md](${r('playbooks/09-investigate-feature.md')})
+2. Load [build-product/references/clarify-gate.md](${r('build-product/references/clarify-gate.md')})
+3. Read \`docs/*/service-map.yaml\`, \`PRODUCT.md\`, and \`SECURITY.md\`, then produce the reviewed plan with \`edge_cases[]\` test bindings.
 `;
 }
 
@@ -126,6 +148,13 @@ export function generatePlatformSkills(projectRoot, toolIds) {
     writeFileSync(verifyPath, verifyProductSkillBody(tool));
     written.push(verifyPath);
     console.log(`  ${tool.skillsDir}/verify-product/SKILL.md`);
+
+    const invDir = join(projectRoot, tool.skillsDir, 'investigate-feature');
+    mkdirSync(invDir, { recursive: true });
+    const invPath = join(invDir, 'SKILL.md');
+    writeFileSync(invPath, investigateFeatureSkillBody(tool));
+    written.push(invPath);
+    console.log(`  ${tool.skillsDir}/investigate-feature/SKILL.md`);
   }
 
   if (written.length === 0) {

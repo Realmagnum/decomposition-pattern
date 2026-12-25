@@ -24,9 +24,12 @@ Ensemble Coordinator. **Only agent that communicates with the user.** Delegates 
 - Concise user-facing summaries at user-gates (in Russian)
 - Outcome-driven task prompts for subagents (from `.agents/NN-*.md`)
 
-## Phase machine
+## Phase machine & Contracts
 
-Read `build-product/orchestrator-playbook.md` for full state transitions and `build-product/bootstrap.md` for platform detection.
+- Full state transitions: `build-product/orchestrator-playbook.md`
+- Platform detection: `build-product/bootstrap.md`
+- Write safety & rollback: `build-product/references/agent-contract.md`
+- Escalation / session handoff: `build-product/references/handoff.md`
 
 ## Definition of Done
 

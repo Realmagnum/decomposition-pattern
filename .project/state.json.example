@@ -34,9 +34,17 @@
   "tests": { "backend": "pending", "frontend": "pending" },
   "verification": {
     "status": "pending",
+    "reviewMode": null,
     "verifierRunAt": null,
     "checkerStatus": "pending",
     "findingsCount": 0,
+    "conformance": {
+      "wiring": "pending",
+      "emission": "pending",
+      "threading": "pending",
+      "dedup": "pending",
+      "evidence": "pending"
+    },
     "metrics": {}
   },
   "prototypeReviewIterations": 0,

@@ -1,0 +1,51 @@
+# Machine-readable service contract (for projects with >= 2 services)
+# Copy to docs/{service}/service-map.yaml and validate via: npm run validate:arch
+service:
+  name: example-service
+  domain: example
+  language: typescript
+  owned_aggregates:
+    - Example
+  responsibilities:
+    - Manage Example lifecycle
+
+api:
+  public_prefix: /api/example
+  endpoints:
+    - name: CreateExample
+      method: POST
+      path: /api/example
+      contract: docs/example-service/api.yaml#/paths/~1example/post
+      idempotency:
+        required: true
+        key_source: "header: X-Idempotency-Key"
+
+dependencies:
+  sync: []
+  storage:
+    - type: postgres
+      name: app_example
+      owned_by: example-service
+
+events:
+  published:
+    - topic: example.created.v1
+      write_path: outbox
+  consumed: []
+  # Example consumed event:
+  # - topic: other.updated.v1
+  #   dedup_key: event_id
+  #   on_duplicate: ignore
+
+edge_cases:
+  - id: EC-001
+    description: Duplicate CreateExample request with same X-Idempotency-Key returns cached 200/201
+    test: backend/example-service/tests/health.test.ts
+
+exceptions: []
+# - rule: DET-005
+#   scope: { topic: "example.created.v1" }
+#   reason: "Published for external webhook consumers"
+#   approved_by: "@Realmagnum"
+#   adr: "docs/adr/0001-external-events.md"
+#   expires: "2027-12-31"

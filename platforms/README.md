@@ -30,9 +30,10 @@ npm run setup -- --tool cursor --clean
 
 ## Generated Skills
 
-`npm run setup` generates two skills in `{skillsDir}/`:
+`npm run setup` generates three skills in `{skillsDir}/`:
 - `build-product/SKILL.md` (`/build-product`) — 15-agent ensemble orchestrator
-- `verify-product/SKILL.md` (`/verify-product`) — standalone independent Verifier + Checker
+- `investigate-feature/SKILL.md` (`/investigate-feature`) — read-only pre-code feature investigation (9-dim `clarify-gate` + `edge_cases[]`)
+- `verify-product/SKILL.md` (`/verify-product`) — standalone independent Verifier + Checker (5 Conformance Passes)
 
 ## Delegation modes
 

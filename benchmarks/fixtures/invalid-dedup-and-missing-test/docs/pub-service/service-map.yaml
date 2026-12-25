@@ -1,0 +1,10 @@
+service:
+  name: pub-service
+  owned_aggregates: [Pub]
+dependencies:
+  sync: []
+events:
+  published:
+    - topic: job.started.v1
+      write_path: TODO
+  consumed: []

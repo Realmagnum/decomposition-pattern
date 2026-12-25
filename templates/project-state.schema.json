@@ -87,9 +87,20 @@
       "type": "object",
       "properties": {
         "status": { "type": "string", "enum": ["pending", "passed", "failed"] },
+        "reviewMode": { "type": ["string", "null"], "enum": ["independent", "self-only", null] },
         "verifierRunAt": { "type": ["string", "null"], "format": "date-time" },
         "checkerStatus": { "type": "string", "enum": ["pending", "passed", "failed"] },
         "findingsCount": { "type": "integer" },
+        "conformance": {
+          "type": "object",
+          "properties": {
+            "wiring": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
+            "emission": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
+            "threading": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
+            "dedup": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
+            "evidence": { "type": "string", "enum": ["pending", "passed", "failed", "na"] }
+          }
+        },
         "metrics": { "type": "object" }
       }
     },

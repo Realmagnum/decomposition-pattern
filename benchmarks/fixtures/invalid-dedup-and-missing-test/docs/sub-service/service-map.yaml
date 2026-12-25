@@ -1,0 +1,13 @@
+service:
+  name: sub-service
+  owned_aggregates: [Sub]
+dependencies:
+  sync: []
+events:
+  published: []
+  consumed:
+    - topic: job.started.v1
+edge_cases:
+  - id: EC-999
+    description: Missing test file
+    test: tests/does-not-exist.test.ts

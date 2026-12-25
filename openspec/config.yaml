@@ -19,6 +19,7 @@ rules:
   design:
     - Define DDD bounded contexts, DB-per-service boundaries, and domain events
     - Specify measurable SLO targets (e.g. API P95, page load ms, CI runtime) and security boundaries
+    - Bind every cross-service risk to an edge_cases[] entry with a concrete test path
   tasks:
     - Every task MUST state explicit verification criteria (test, command, or observable artifact)
     - Group tasks by independent service or bounded context for parallel execution
@@ -52,7 +53,7 @@ lifecycle:
     strict-validate-before-archive:
       title: Strict OpenSpec validation before archive
       instructions: |
-        Run `openspec validate --strict --report findings` and verify all measurable targets and checker audits are green before archiving.
+        Run `npm run validate:arch` (when services >= 2) and `openspec validate --all --strict --report findings` and verify all measurable targets and checker audits are green before archiving.
 
   triggers:
     - on: change.create.before

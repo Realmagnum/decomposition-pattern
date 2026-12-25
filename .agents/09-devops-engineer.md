@@ -12,6 +12,8 @@ Deploy and start the full stack locally or on remote server via SSH. Verify heal
 - Smoke **must** hit `$baseUrl/api/*` — expect 401 without token, **not** 404
 - Do not set `baseUrl` or mark deploy complete if API smoke fails
 - For remote: copy `templates/scripts/deploy-remote.sh` → project `scripts/deploy-remote.sh` (not framework root)
+- Follow `build-product/references/agent-contract.md`: record pre-deploy state check and **rollback plan** in `docs/deploy-log.md` before remote SSH deploy; on uncertain SSH outcome, check `docker compose ps` before retrying
+- On 3 failed deploy/smoke attempts, escalate using `build-product/references/handoff.md`
 - Do not talk to user
 
 ## Inputs

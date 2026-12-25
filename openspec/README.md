@@ -32,7 +32,7 @@ npm run openspec -- init --scope project --tools <id>
 - **Lifecycle Actions (v2.3.0)**: автоматические (`auto`) или предлагаемые (`suggest`) проверки на хуках `change.create.before`, `change.apply.before`, `change.apply.completed`, `change.archive.before`. Просмотр: `npm run openspec:lifecycle`.
 - **Presets (v2.4.0)**: переиспользуемый пресет лежит в `openspec/presets/decomposition-pattern.yaml`. Подключение в других проектах: `openspec preset add decomposition-pattern https://github.com/Realmagnum/decomposition-pattern`.
 - **Dedicated Store Checkouts (v2.4.0)**: при параллельной работе агентов в отдельных git worktree используйте `checkout: dedicated` и `openspec store bind` / `openspec store unbind`, чтобы субагенты не перезаписывали общие файлы планирования.
-- **Findings Reports & Dry Run**: `npm run openspec:validate` (`openspec validate --strict --report findings`) и `openspec update --dry-run --json`.
+- **Findings Reports & Dry Run**: `npm run openspec:validate` (`openspec validate --all --strict --report findings`), `npm run validate:arch` (детерминированная проверка `docs/*/service-map.yaml` и `edge_cases[]`) и `openspec update --dry-run --json`.
 
 ## Структура
 

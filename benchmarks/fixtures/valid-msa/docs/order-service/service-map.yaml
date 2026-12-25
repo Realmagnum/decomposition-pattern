@@ -1,0 +1,26 @@
+service:
+  name: order-service
+  domain: orders
+  language: typescript
+  owned_aggregates:
+    - Order
+api:
+  endpoints:
+    - name: CreateOrder
+      contract: docs/order-service/api.yaml
+dependencies:
+  sync: []
+  storage:
+    - type: postgres
+      name: app_orders
+      owned_by: order-service
+events:
+  published:
+    - topic: order.created.v1
+      write_path: outbox
+  consumed: []
+edge_cases:
+  - id: EC-001
+    description: Duplicate order creation returns cached response
+    test: tests/order.test.ts
+exceptions: []

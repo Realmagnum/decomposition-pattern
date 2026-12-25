@@ -1,8 +1,8 @@
-# Decomposition Pattern v2.0 — AI Product Ensemble
+# Decomposition Pattern v2.1 — AI Product Ensemble
 
-Мультиагентный фреймворк для **47+ AI-сред** на базе **OpenSpec v2.4.2**: от ТЗ заказчика и конституционных принципов (`PRODUCT.md`, `DESIGN.md`, `SECURITY.md`) до протестированного, верифицированного и развёрнутого продукта с микросервисной архитектурой.
+Мультиагентный фреймворк для **49 AI-сред** на базе **OpenSpec v2.4.2**: от ТЗ заказчика и конституционных принципов (`PRODUCT.md`, `DESIGN.md`, `SECURITY.md`) до протестированного, верифицированного и развёрнутого продукта с микросервисной архитектурой.
 
-**Запуск:** `/build-product` (полный цикл) или `/verify-product` (независимая верификация).
+**Запуск:** `/build-product` (с нуля), `/investigate-feature` (read-only исследование фичи в готовых сервисах) или `/verify-product` (независимая верификация).
 
 ---
 
@@ -46,7 +46,9 @@ npm run setup -- --tool cursor --clean
 |---------|----------|
 | `npm run setup` | Интерактивная настройка платформы |
 | `npm run validate` | Проверка `platforms/registry.json`, `.gitignore` и делегирования |
-| `npm run openspec:validate` | `openspec validate --strict --report findings` |
+| `npm run validate:arch` | Детерминированная проверка `service-map.yaml` (`DET-001..016`, < 1 с) |
+| `npm run benchmark` | Прогон фикстур валидатора архитектуры (проверка правил и детерминизма) |
+| `npm run openspec:validate` | `openspec validate --all --strict --report findings` |
 | `npm run openspec:lifecycle` | Просмотр настроенных Lifecycle Actions |
 | `npm run openspec:view` | Дашборд OpenSpec |
 | `npm run prototype:install` / `prototype:dev` | Установка и запуск `prototype/` |
