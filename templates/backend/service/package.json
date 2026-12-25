@@ -10,7 +10,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "test": "vitest run"
   },
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.20.0" },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

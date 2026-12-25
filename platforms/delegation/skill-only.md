@@ -1,14 +1,11 @@
-# Delegation: skill-only (ForgeCode, Kimi CLI, Trae, Mistral Vibe)
+# Delegation: skill-only (OpenSpec v2.x Skills)
 
-These tools have **skills but no generated opsx command files** (per OpenSpec).
+In OpenSpec v2.0+, all tools use skills in `.agents/skills/` (or tool-specific `skills/` links). Legacy `/opsx:*` command files were removed.
 
 ## Rules
 
-- Invoke `/build-product` or the skill name directly
+- Invoke `/build-product` (or `/verify-product` for standalone verification)
+- OpenSpec workflows use `runtime.skillInvocation`:
+  - `/openspec` (most tools), `$openspec` (Codex), `/skill:openspec` (Kimi Code), natural language (GSD, Rovo Dev CLI)
 - Delegate via [inline-role.md](inline-role.md) — sequential role switching in one session
-- No parallel agents
-- OpenSpec CLI still works for artifacts: `openspec`, `docs/requirements.md`
-
-## Trae / Kimi
-
-Use skill-based invocations such as `/skill:build-product` or `/openspec-propose` if OpenSpec skills are also installed.
+- Follow [ensemble.md](ensemble.md) for `.project/board.md` logging and fresh-context verification

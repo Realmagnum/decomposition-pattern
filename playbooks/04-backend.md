@@ -5,7 +5,7 @@
 
 ## Implementation (parallel with frontend scaffold)
 
-After `docs/api-gateway.yaml` exists, launch **in parallel** (max 4 concurrent):
+After `docs/api-gateway.yaml` exists, launch **in parallel** (max `runtime.maxParallelAgents`, using isolated git worktrees + OpenSpec `checkout: dedicated` stores when supported):
 
 - **07-backend-engineer** × N — one Task per service in `services[]`
 - **10-frontend-engineer phase A** — copy prototype, API client, pages (mock OK)

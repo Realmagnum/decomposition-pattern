@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * One-time project setup: pick AI platform, init OpenSpec, generate skill, write runtime.
+ * One-time project setup: pick AI platform, init OpenSpec v2, generate skills, write runtime.
  *
  * Usage:
- *   npm run setup -- --tool cursor
+ *   npm run setup -- --tool cursor --clean
  *   npm run setup -- --detect --clean
- *   npm run setup -- --tool claude --skip-openspec
+ *   npm run setup -- --tool claude --scope project --language Russian
  */
 import { existsSync, rmSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
 import { join, dirname } from 'path';
@@ -14,6 +14,7 @@ import { spawnSync } from 'child_process';
 import readline from 'readline';
 import {
   loadRegistry,
+  resolveToolId,
   generatePlatformSkills,
   platformRootDir,
 } from './generate-platform-skills.mjs';
@@ -22,6 +23,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 
 const PROTECTED_DIRS = new Set(['.agents', '.project']);
+const GENERATED_SKILLS = ['build-product', 'verify-product'];
 
 function parseArgs(argv) {
   const args = {
@@ -29,12 +31,18 @@ function parseArgs(argv) {
     detect: false,
     clean: false,
     skipOpenspec: false,
+    scope: 'project',
+    language: null,
     list: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--tool=')) args.tool = a.slice('--tool='.length);
     else if (a === '--tool' && argv[i + 1]) args.tool = argv[++i];
+    else if (a.startsWith('--scope=')) args.scope = a.slice('--scope='.length);
+    else if (a === '--scope' && argv[i + 1]) args.scope = argv[++i];
+    else if (a.startsWith('--language=')) args.language = a.slice('--language='.length);
+    else if (a === '--language' && argv[i + 1]) args.language = argv[++i];
     else if (a === '--detect') args.detect = true;
     else if (a === '--clean') args.clean = true;
     else if (a === '--skip-openspec') args.skipOpenspec = true;
@@ -46,24 +54,28 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`
-decomposition-pattern setup
+decomposition-pattern setup (OpenSpec v2.4.2)
 
-  npm run setup -- --tool <id>     Configure one AI platform
-  npm run setup -- --detect        Guess platform from environment
-  npm run setup -- --clean         Remove other platform folders
-  npm run setup -- --skip-openspec Skip "openspec init"
-  npm run setup -- --list          List platform IDs
+  npm run setup -- --tool <id>         Configure one AI platform
+  npm run setup -- --detect            Guess platform from environment
+  npm run setup -- --clean             Remove other platform folders
+  npm run setup -- --scope <p|g>       OpenSpec skill scope: project (default) or global
+  npm run setup -- --language <lang>   Language for OpenSpec generated artifacts
+  npm run setup -- --skip-openspec     Skip "openspec init"
+  npm run setup -- --list              List platform IDs
 
 Examples:
   npm run setup -- --tool cursor --clean
+  npm run setup -- --tool antigravity --scope project --clean
   npm run setup -- --detect --clean
 `);
 }
 
-function findTool(registry, id) {
+function findTool(registry, rawId) {
+  const id = resolveToolId(registry, rawId);
   const tool = registry.tools.find((t) => t.id === id);
   if (!tool) {
-    console.error(`Unknown platform: "${id}"`);
+    console.error(`Unknown platform: "${rawId}"`);
     console.error('Run: npm run setup -- --list');
     process.exit(1);
   }
@@ -81,21 +93,24 @@ function readRuntimePlatformId() {
 }
 
 function detectPlatform(registry) {
+  if (process.env.ANTIGRAVITY_AGENT || process.env.ANTIGRAVITY_CLI) return 'antigravity';
   if (process.env.CURSOR_AGENT || process.env.CURSOR_TRACE_ID) return 'cursor';
   if (process.env.CLAUDE_CODE || process.env.CLAUDECODE) return 'claude';
-  if (process.env.WINDSURF_SESSION) return 'windsurf';
+  if (process.env.DEVIN_SESSION || process.env.WINDSURF_SESSION) return 'devin';
+  if (process.env.CODEX_HOME || process.env.CODEX_CI) return 'codex';
+  if (process.env.GEMINI_CLI) return 'gemini';
 
-  const existing = registry.tools.filter((t) =>
-    existsSync(join(root, t.skillsDir, 'build-product', 'SKILL.md')),
+  const fromRuntime = readRuntimePlatformId();
+  if (fromRuntime) return fromRuntime;
+
+  const existing = registry.tools.filter(
+    (t) => t.skillsDir !== '.agents/skills' && existsSync(join(root, t.skillsDir, 'build-product', 'SKILL.md')),
   );
   if (existing.length === 1) return existing[0].id;
   if (existing.length > 1) {
     console.warn(`Multiple platform skills found: ${existing.map((t) => t.id).join(', ')}`);
     console.warn('Pass --tool explicitly or use --clean after choosing one.');
   }
-
-  const fromRuntime = readRuntimePlatformId();
-  if (fromRuntime) return fromRuntime;
 
   return null;
 }
@@ -111,7 +126,7 @@ function promptPlatform(registry) {
       input: process.stdin,
       output: process.stdout,
     });
-    console.log('\nSelect AI platform (OpenSpec tool ID):\n');
+    console.log('\nSelect AI platform (OpenSpec v2 tool ID):\n');
     tools.forEach((t, i) => {
       console.log(`  ${String(i + 1).padStart(2)}. ${t.id.padEnd(16)} ${t.name}`);
     });
@@ -129,20 +144,33 @@ function promptPlatform(registry) {
   });
 }
 
-function cleanOtherPlatforms(registry, activeToolId) {
-  const activeTool = findTool(registry, activeToolId);
+function removeGeneratedSkillsAt(skillsDir) {
+  let removed = 0;
+  for (const name of GENERATED_SKILLS) {
+    const p = join(root, skillsDir, name);
+    if (!existsSync(p)) continue;
+    rmSync(p, { recursive: true, force: true });
+    console.log(`  removed ${skillsDir}/${name}/`);
+    removed++;
+  }
+  return removed;
+}
+
+function cleanOtherPlatforms(registry, activeTool) {
   const activeRoot = platformRootDir(activeTool.skillsDir);
   let removed = 0;
 
+  if (activeTool.skillsDir !== '.agents/skills') {
+    removed += removeGeneratedSkillsAt('.agents/skills');
+  }
+
   for (const tool of registry.tools) {
-    if (tool.id === activeToolId) continue;
+    if (tool.id === activeTool.id) continue;
 
     if (tool.skillsDir.startsWith('.github/')) {
-      const skillPath = join(root, tool.skillsDir, 'build-product');
-      if (!existsSync(skillPath)) continue;
-      rmSync(skillPath, { recursive: true, force: true });
-      console.log(`  removed ${tool.skillsDir}/build-product/`);
-      removed++;
+      if (!activeTool.skillsDir.startsWith('.github/')) {
+        removed += removeGeneratedSkillsAt(tool.skillsDir);
+      }
       continue;
     }
 
@@ -158,14 +186,18 @@ function cleanOtherPlatforms(registry, activeToolId) {
   return removed;
 }
 
-function writeRuntimeJson(tool, detected) {
+function writeRuntimeJson(tool, detected, scope) {
   mkdirSync(join(root, '.project'), { recursive: true });
   const runtime = {
     platformId: tool.id,
     platformName: tool.name,
+    skillsDir: tool.skillsDir,
     delegation: tool.delegation,
     parallelAgents: tool.parallelAgents,
-    commandSyntax: tool.commandSyntax,
+    maxParallelAgents: tool.parallelAgents ? 4 : 1,
+    worktreeIsolation: Boolean(tool.worktreeIsolation),
+    skillInvocation: tool.skillInvocation || '/openspec',
+    openspecScope: scope,
     detected,
     configuredTools: [tool.id],
   };
@@ -183,15 +215,19 @@ function resolveOpenspecBin() {
   return null;
 }
 
-function runOpenspecInit(toolId) {
+function runOpenspecInit(toolId, { scope, language }) {
   const bin = resolveOpenspecBin();
   if (!bin) {
     console.warn('\n  openspec not found — run: npm install');
-    console.warn('  Then re-run setup or: npm run openspec -- init --tools', toolId);
+    console.warn('  Then re-run setup or: npm run openspec -- init --scope', scope, '--tools', toolId);
     console.warn('  Using docs/ fallback for now.');
     return false;
   }
-  const result = spawnSync(bin, ['init', '--tools', toolId], {
+  const initArgs = ['init', '--scope', scope, '--tools', toolId];
+  if (language) {
+    initArgs.push('--language', language);
+  }
+  const result = spawnSync(bin, initArgs, {
     cwd: root,
     stdio: 'inherit',
     shell: process.platform === 'win32',
@@ -248,23 +284,24 @@ async function main() {
 
   if (args.clean) {
     console.log('Cleaning other platform folders…');
-    cleanOtherPlatforms(registry, tool.id);
+    cleanOtherPlatforms(registry, tool);
   }
 
   if (!args.skipOpenspec) {
-    console.log('Running openspec init…');
-    runOpenspecInit(tool.id);
+    console.log(`Running openspec init (--scope ${args.scope})…`);
+    runOpenspecInit(tool.id, { scope: args.scope, language: args.language });
   }
 
-  console.log('Generating build-product skill…');
+  console.log('Generating build-product & verify-product skills…');
   generatePlatformSkills(root, [tool.id]);
 
-  writeRuntimeJson(tool, wasDetected);
+  writeRuntimeJson(tool, wasDetected, args.scope);
 
   console.log(`
 Done. Next steps:
   1. Open this folder in ${tool.name}
   2. Invoke: /build-product <описание продукта>
+  3. Independent verification: /verify-product
 `);
 }
 

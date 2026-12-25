@@ -1,246 +1,459 @@
 {
-  "$comment": "Tool IDs aligned with OpenSpec openspec init --tools. See https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md",
-  "tools": [
+  "$comment": "Tool IDs aligned with OpenSpec v2.4.2 (openspec init --tools). See https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md",
+  "aliases": {
+    "windsurf": "devin"
+  },
+  "retiredTools": [
     {
       "id": "amazon-q",
       "name": "Amazon Q Developer",
-      "skillsDir": ".amazonq/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "successor": "kiro",
+      "reason": "Amazon Q Developer cannot load skills and was retired in OpenSpec 2.0 in favor of Kiro"
+    }
+  ],
+  "tools": [
+    {
+      "id": "agents",
+      "name": "Other / Universal (shared .agents/skills)",
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": false
     },
     {
       "id": "antigravity",
       "name": "Antigravity",
-      "skillsDir": ".agent/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true
+    },
+    {
+      "id": "atomcode",
+      "name": "AtomCode",
+      "skillsDir": ".atomcode/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "auggie",
-      "name": "Auggie",
+      "name": "Auggie (Augment CLI)",
       "skillsDir": ".augment/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "bob",
-      "name": "IBM Bob Shell",
+      "name": "IBM Bob",
       "skillsDir": ".bob/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "claude",
       "name": "Claude Code",
       "skillsDir": ".claude/skills",
       "delegation": "subagent",
-      "commandSyntax": "colon",
-      "parallelAgents": true
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true
     },
     {
       "id": "cline",
       "name": "Cline",
-      "skillsDir": ".cline/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "subagent",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "codeartsagent",
+      "name": "CodeArts",
+      "skillsDir": ".codeartsdoer/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "codeassistant",
+      "name": "SourceCraft Code Assistant",
+      "skillsDir": ".codeassistant/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "codebuddy",
+      "name": "CodeBuddy Code (CLI)",
+      "skillsDir": ".codebuddy/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "codestudio",
+      "name": "Code Studio",
+      "skillsDir": ".codestudio/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "codex",
       "name": "Codex",
-      "skillsDir": ".codex/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "$openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true
+    },
+    {
+      "id": "command-code",
+      "name": "Command Code",
+      "skillsDir": ".commandcode/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
       "parallelAgents": false,
-      "notes": "Commands may install to $CODEX_HOME/prompts/"
+      "worktreeIsolation": false
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "skillsDir": ".continue/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "costrict",
+      "name": "CoStrict",
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "crush",
+      "name": "Crush",
+      "skillsDir": ".crush/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "skillsDir": ".agents/skills",
+      "delegation": "task-tool",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true
+    },
+    {
+      "id": "devin",
+      "name": "Devin Desktop (formerly Windsurf)",
+      "skillsDir": ".devin/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true,
+      "notes": "Alias --tool windsurf resolves to devin"
+    },
+    {
+      "id": "dsh",
+      "name": "DeepSeek Harness",
+      "skillsDir": ".dsh/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "easycode",
+      "name": "EasyCode",
+      "skillsDir": ".easycode/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "factory",
+      "name": "Factory Droid",
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "forgecode",
       "name": "ForgeCode",
       "skillsDir": ".forge/skills",
       "delegation": "skill-only",
-      "commandSyntax": "skill",
-      "parallelAgents": false
-    },
-    {
-      "id": "codebuddy",
-      "name": "CodeBuddy",
-      "skillsDir": ".codebuddy/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
-    },
-    {
-      "id": "continue",
-      "name": "Continue",
-      "skillsDir": ".continue/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
-    },
-    {
-      "id": "costrict",
-      "name": "CoStrict",
-      "skillsDir": ".cospec/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
-    },
-    {
-      "id": "crush",
-      "name": "Crush",
-      "skillsDir": ".crush/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
-    },
-    {
-      "id": "cursor",
-      "name": "Cursor",
-      "skillsDir": ".cursor/skills",
-      "delegation": "task-tool",
-      "commandSyntax": "hyphen",
-      "parallelAgents": true
-    },
-    {
-      "id": "factory",
-      "name": "Factory Droid",
-      "skillsDir": ".factory/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "gemini",
       "name": "Gemini CLI",
-      "skillsDir": ".gemini/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "gigacode",
+      "name": "GigaCode",
+      "skillsDir": ".gigacode/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "github-copilot",
       "name": "GitHub Copilot",
-      "skillsDir": ".github/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build",
+      "skillsDir": ".grok/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "gsd",
+      "name": "GSD",
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "natural",
+      "parallelAgents": true,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "skillsDir": ".hermes/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": false,
+      "notes": "Run `hermes skills trust` in project for Hermes v2026.6.5+"
     },
     {
       "id": "iflow",
       "name": "iFlow",
       "skillsDir": ".iflow/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "junie",
       "name": "Junie",
       "skillsDir": ".junie/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "kilocode",
       "name": "Kilo Code",
-      "skillsDir": ".kilocode/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "subagent",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "kimi",
-      "name": "Kimi CLI",
-      "skillsDir": ".kimi/skills",
+      "name": "Kimi Code",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
-      "commandSyntax": "skill",
-      "parallelAgents": false
+      "skillInvocation": "/skill:openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "kiro",
       "name": "Kiro",
       "skillsDir": ".kiro/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "lingma",
       "name": "Lingma",
       "skillsDir": ".lingma/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "minimax-code",
+      "name": "MiniMax Code",
+      "skillsDir": ".minimax/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "oh-my-pi",
+      "name": "Oh My Pi",
+      "skillsDir": ".omp/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "opencode",
       "name": "OpenCode",
-      "skillsDir": ".opencode/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "subagent",
+      "skillInvocation": "/openspec",
+      "parallelAgents": true,
+      "worktreeIsolation": true
     },
     {
       "id": "pi",
       "name": "Pi",
-      "skillsDir": ".pi/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "qoder",
       "name": "Qoder",
       "skillsDir": ".qoder/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "qwen",
       "name": "Qwen Code",
-      "skillsDir": ".qwen/skills",
-      "delegation": "slash-command",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "roocode",
-      "name": "RooCode",
+      "name": "Zoo Code (formerly RooCode)",
       "skillsDir": ".roo/skills",
       "delegation": "subagent",
-      "commandSyntax": "hyphen",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "rovodev",
+      "name": "Rovo Dev CLI",
+      "skillsDir": ".rovodev/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "natural",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "trae",
       "name": "Trae",
       "skillsDir": ".trae/skills",
       "delegation": "skill-only",
-      "commandSyntax": "skill",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "veai",
+      "name": "Veai",
+      "skillsDir": ".veai/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
       "id": "vibe",
       "name": "Mistral Vibe",
       "skillsDir": ".vibe/skills",
       "delegation": "skill-only",
-      "commandSyntax": "skill",
-      "parallelAgents": false
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     },
     {
-      "id": "windsurf",
-      "name": "Windsurf",
-      "skillsDir": ".windsurf/skills",
-      "delegation": "subagent",
-      "commandSyntax": "hyphen",
-      "parallelAgents": true
+      "id": "warp",
+      "name": "Warp",
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "skillsDir": ".zcode/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
+    },
+    {
+      "id": "zed",
+      "name": "Zed Agent",
+      "skillsDir": ".agents/skills",
+      "delegation": "skill-only",
+      "skillInvocation": "/openspec",
+      "parallelAgents": false,
+      "worktreeIsolation": false
     }
   ]
 }

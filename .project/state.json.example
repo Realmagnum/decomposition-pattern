@@ -1,6 +1,18 @@
 {
   "phase": "bootstrap",
   "projectName": "",
+  "boardPath": ".project/board.md",
+  "openspec": {
+    "enabled": true,
+    "scope": "project",
+    "activeChange": null,
+    "storeCheckout": "shared"
+  },
+  "principles": {
+    "product": false,
+    "design": false,
+    "security": false
+  },
   "approvals": {
     "requirements": false,
     "techStack": false,
@@ -13,7 +25,20 @@
   "services": [],
   "deployTarget": null,
   "baseUrl": null,
+  "targets": {
+    "pageLoadMs": 500,
+    "apiP95Ms": 200,
+    "ciDurationSec": 300,
+    "consoleErrors": 0
+  },
   "tests": { "backend": "pending", "frontend": "pending" },
+  "verification": {
+    "status": "pending",
+    "verifierRunAt": null,
+    "checkerStatus": "pending",
+    "findingsCount": 0,
+    "metrics": {}
+  },
   "prototypeReviewIterations": 0,
   "testFixIterations": { "backend": 0, "frontend": 0 }
 }

@@ -22,7 +22,9 @@ Design microservice architecture using DDD. Map frontend pages to bounded contex
 ## Outputs
 
 - `docs/architecture.md`
+- `docs/architecture-map.html` (self-contained interactive architecture explorer with service/DB/event view)
 - Update `.project/state.json` → `services[]` list
+- Append `[FACT]` / `[DECISION]` service map to `.project/board.md`
 
 ## architecture.md sections
 

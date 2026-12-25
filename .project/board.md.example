@@ -1,0 +1,15 @@
+# Coordination Board
+
+Dense agent-to-agent ledger. Read before starting work; append one-line entries on completion.
+Format: `[ISO-TIMESTAMP] [AGENT] [TYPE] <payload>`
+Types: `DECISION` | `FACT` | `BLOCKER` | `VERIFY` | `CHECK` | `HANDOFF`
+
+## Entries
+
+<!-- Example:
+[2026-12-25T10:00:00Z] [00-orchestrator] [DECISION] platform=cursor openspec=2.4.2 scope=project
+[2026-12-25T10:05:00Z] [05-architect] [FACT] services=[auth-service,catalog-service,order-service] db=pg15+
+[2026-12-25T10:06:00Z] [13-checker] [CHECK] architecture.md vs PRODUCT.md/SECURITY.md: PASS (0 findings)
+[2026-12-25T10:20:00Z] [07-backend-engineer:auth] [HANDOFF] auth-service build+vitest green (12/12)
+[2026-12-25T10:35:00Z] [12-verifier] [VERIFY] e2e=PASS pageLoad=310ms(<500ms) consoleErrors=0 openspecValidate=PASS
+-->

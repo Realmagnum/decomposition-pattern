@@ -6,11 +6,12 @@ Migrate approved prototype to production frontend with real API integration. Run
 
 ## Constraints
 
-- Copy `prototype/` → `frontend/` preserving structure
+- Copy `prototype/` → `frontend/` preserving structure and `DESIGN.md` states (loading/empty/error)
 - Replace mock data with API client calls per `docs/api-gateway.yaml`
-- JWT auth in localStorage, Bearer header on requests
+- JWT auth in localStorage, Bearer header on requests (`SECURITY.md`)
 - Vite proxy `/api` → gateway (port 8080) for local dev
 - Production: relative `BASE_URL = '/api'` — browser hits SPA origin, nginx proxies to gateway
+- Read `.project/board.md` before starting; append `[HANDOFF]` on phase A and phase B completion
 - Do not talk to user
 
 ## Sub-phases

@@ -1,0 +1,69 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Framework: Decomposition Pattern v2.0 (AI Product Factory, multi-agent ensemble).
+  Architecture: Microservice Architecture (MSA) with DDD bounded contexts, database-per-service (PostgreSQL), UUID primary keys, snake_case columns, and API Gateway (/api/*).
+  Constitutional principles (when present in repo root or docs/): PRODUCT.md, DESIGN.md, SECURITY.md.
+  Coordination board: .project/board.md (dense agent-to-agent ledger for decisions, facts, blockers, verification, and checker audits).
+  Verification: Independent Verifier (12-verifier) and Policy/Reasoning Checker (13-checker) audit diffs, specs, and measurable SLO targets before gates pass.
+
+rules:
+  proposal:
+    - Include business motivation, explicit non-goals, and behavior-based capability names
+    - Document security and threat-model impact against SECURITY.md
+  specs:
+    - Use WHEN/THEN scenarios for every requirement
+    - Keep requirements concise (MODIFIED requirements <= 500 characters)
+    - Trace requirements to PRODUCT.md invariants and SECURITY.md boundaries
+  design:
+    - Define DDD bounded contexts, DB-per-service boundaries, and domain events
+    - Specify measurable SLO targets (e.g. API P95, page load ms, CI runtime) and security boundaries
+  tasks:
+    - Every task MUST state explicit verification criteria (test, command, or observable artifact)
+    - Group tasks by independent service or bounded context for parallel execution
+
+operations:
+  apply:
+    guidance:
+      - Read .project/board.md for active blockers, facts, and upstream decisions before editing
+      - Run focused service tests before marking any task complete
+      - Append concise FACT/DECISION/HANDOFF entries to .project/board.md
+  archive:
+    guidance:
+      - Run openspec validate --strict --report findings before archiving
+      - Confirm 12-verifier and 13-checker gates are green in .project/state.json
+
+lifecycle:
+  actions:
+    check-principles-overlap:
+      title: Check principles and overlapping changes
+      instructions: |
+        Inspect active changes in openspec/changes/ and constitutional docs (PRODUCT.md, DESIGN.md, SECURITY.md) if present.
+        Report any overlapping scope or principle conflicts before creating the new change.
+    preflight-board-and-contracts:
+      title: Preflight coordination board and contracts
+      instructions: |
+        Read .project/board.md and docs/api-gateway.yaml (if present) for active blockers, schema decisions, and service boundaries before starting implementation.
+    independent-verify:
+      title: Run independent verification and policy check
+      instructions: |
+        Trigger fresh-context verification using .agents/12-verifier.md and .agents/13-checker.md (or /verify-product) against OpenSpec deltas, tests, and measurable targets.
+    strict-validate-before-archive:
+      title: Strict OpenSpec validation before archive
+      instructions: |
+        Run `openspec validate --strict --report findings` and verify all measurable targets and checker audits are green before archiving.
+
+  triggers:
+    - on: change.create.before
+      action: check-principles-overlap
+      mode: auto
+    - on: change.apply.before
+      action: preflight-board-and-contracts
+      mode: auto
+    - on: change.apply.completed
+      action: independent-verify
+      mode: suggest
+    - on: change.archive.before
+      action: strict-validate-before-archive
+      mode: auto

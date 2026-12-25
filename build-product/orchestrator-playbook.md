@@ -49,7 +49,8 @@ Create `.project/runtime.json` during bootstrap — see [bootstrap.md](bootstrap
 | backend_tests | Delegate: 10-frontend-engineer (phase B integration) | frontend | FE works with live API |
 | frontend | Delegate: 09-devops-engineer | deploy | `baseUrl` set, API smoke via `$baseUrl/api/*` OK |
 | deploy | Delegate: 11-frontend-test-engineer | frontend_tests | `tests.frontend = passed` (Playwright exit 0 vs `baseUrl`) |
-| frontend_tests | — | done | notify user |
+| frontend_tests | Delegate: 12-verifier (fresh context) + 13-checker (Auto Mode) | verification | `verification.status = passed` & `checkerStatus = passed` |
+| verification | Optional: 14-routines-engineer | done | notify user with URL + metrics |
 
 **Delegate** = follow `.project/runtime.json` → `delegation` mode in `platforms/delegation/`.
 
@@ -122,16 +123,17 @@ Same for `testFixIterations.frontend` with 11-frontend-test-engineer.
 
 **Never set `tests.frontend = "passed"`** unless Playwright exited 0 against `state.baseUrl` (full URL including port).
 
-## OpenSpec integration
+## OpenSpec v2 integration
 
-Use command syntax from `runtime.commandSyntax` (`colon` → `/opsx:propose`, `hyphen` → `/opsx-propose`):
+Use `runtime.skillInvocation` (`/openspec`, `$openspec` in Codex, `/skill:openspec` in Kimi):
 
-| Phase | OpenSpec action |
-|-------|-----------------|
-| discovery | propose → proposal + specs |
-| architecture | update design.md in active change |
-| backend | apply per task group |
-| done | archive |
+| Phase | OpenSpec v2 action |
+|-------|--------------------|
+| discovery | `/openspec-propose` → proposal + specs + `PRODUCT.md`/`DESIGN.md`/`SECURITY.md` |
+| architecture | Update `design.md` in active change |
+| backend | `/openspec-apply-change` + `openspec instructions apply --json` (isolated worktrees + `checkout: dedicated`) |
+| verification | `/openspec-verify-change` + `npm run openspec:validate` (`--strict --report findings`) |
+| done | `/openspec-archive-change` |
 
 Fallback: write to `docs/requirements.md`, `docs/tasks.md` without OpenSpec CLI.
 

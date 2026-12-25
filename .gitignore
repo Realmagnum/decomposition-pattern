@@ -15,10 +15,11 @@ build/
 # SSH keys (never commit)
 .ssh/
 
-# Project runtime state (generated per product)
+# Project runtime state & coordination board (generated per product)
 .project/state.json
 .project/runtime.json
 .project/deploy.json
+.project/board.md
 
 # OpenSpec runtime
 openspec/changes/*/
@@ -28,36 +29,57 @@ openspec/changes/*/
 # SpecStory
 .specstory/
 
+# Shared OpenSpec v2 skills folder (keep .agents/*.md agent definitions!)
+.agents/skills/
+
 # Generated platform folders (npm run setup — one platform only)
 .amazonq/
 .agent/
+.atomcode/
 .augment/
 .bob/
 .claude/
 .cline/
+.codeartsdoer/
+.codeassistant/
 .codebuddy/
+.codestudio/
 .codex/
+.commandcode/
 .continue/
 .cospec/
 .crush/
 .cursor/
+.devin/
+.dsh/
+.easycode/
 .factory/
 .forge/
 .gemini/
+.gigacode/
+.grok/
+.hermes/
 .iflow/
 .junie/
 .kilocode/
 .kimi/
+.kimi-code/
 .kiro/
 .lingma/
+.minimax/
+.omp/
 .opencode/
 .pi/
 .qoder/
 .qwen/
 .roo/
+.rovodev/
 .trae/
+.veai/
 .vibe/
+.warp/
 .windsurf/
+.zcode/
 .cursorindexingignore
 
 # GitHub Copilot skills only — keep .github/workflows if you add them later

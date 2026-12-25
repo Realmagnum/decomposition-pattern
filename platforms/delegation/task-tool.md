@@ -1,46 +1,27 @@
 # Delegation: task-tool (Cursor)
 
-Use the **Task** tool to delegate to specialized agents.
+Use the **Task** tool to delegate to specialized agents. Follow [ensemble.md](ensemble.md) for board logging, worktree isolation, and Verifier/Checker gates.
 
 ## Rules
 
 - `subagent_type`: `generalPurpose` for implementation; `shell` for deploy/tests; `explore` for read-only analysis
-- Max **4 parallel** Task invocations when `parallelAgents` is true
-- Pass full content of `.agents/NN-{name}.md` plus context in the prompt
+- Max `runtime.maxParallelAgents` (default `4`) parallel Task invocations when `parallelAgents` is true
+- Pass full content of `.agents/NN-{name}.md` + outcome contract + `.project/board.md` context
+- Use isolated git worktrees for parallel `07-backend-engineer` / `10-frontend-engineer` tasks when supported
 - Subagents must NOT communicate with the user
-
-## Template
-
-```
-Task:
-  subagent_type: generalPurpose
-  prompt: |
-    {contents of .agents/07-backend-engineer.md}
-
-    Service: {service_name}
-    Project root: {cwd}
-```
-
-## Parallel backend services
-
-Launch up to 4 Tasks at once; queue remaining services from `.project/state.json` → `services[]`.
 
 ## Parallel backend + frontend scaffold (after gateway)
 
-When `runtime.parallelAgents` is true, after gateway spec is ready:
-
 ```
-par Parallel implementation (max 4 total)
-  Task → 07-backend-engineer per service (up to 4)
-  Task → 10-frontend-engineer phase A (scaffold) — one Task
+par Parallel implementation (max runtime.maxParallelAgents)
+  Task → 07-backend-engineer per service (isolated worktree)
+  Task → 10-frontend-engineer phase A (scaffold)
 end
 ```
 
-Queue excess backend services; run frontend phase A once (not per service).
+## Verification & Deploy
 
-After all backend services exist + compose → backend tests → **10-frontend-engineer phase B** (sequential integration).
-
-## Deploy and e2e
-
-- **09-devops-engineer**: `subagent_type: shell` recommended (docker, rsync, curl smoke)
-- **11-frontend-test-engineer**: `subagent_type: shell` for Playwright; must use full `state.baseUrl`
+- **09-devops-engineer**: `subagent_type: shell` (docker, rsync, curl smoke)
+- **11-frontend-test-engineer**: `subagent_type: shell` for Playwright against full `state.baseUrl`
+- **12-verifier**: fresh Task context (no shared implementer history)
+- **13-checker**: read-only `explore` / `generalPurpose` audit before auto-gates

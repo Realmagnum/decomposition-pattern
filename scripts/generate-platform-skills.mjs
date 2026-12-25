@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate build-product SKILL.md for selected OpenSpec platforms.
+ * Generate build-product and verify-product SKILL.md for selected OpenSpec platforms.
  * Usage: node scripts/generate-platform-skills.mjs [--tools cursor,claude]
  *        node scripts/generate-platform-skills.mjs  (reads .project/runtime.json)
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, posix } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -16,6 +16,21 @@ export function loadRegistry(projectRoot) {
   );
 }
 
+export function resolveToolId(registry, rawId) {
+  const retired = (registry.retiredTools || []).find((t) => t.id === rawId);
+  if (retired) {
+    console.error(`Platform "${rawId}" is retired: ${retired.reason}.`);
+    console.error(`Use "${retired.successor}" instead: npm run setup -- --tool ${retired.successor}`);
+    process.exit(1);
+  }
+  const alias = registry.aliases?.[rawId];
+  if (alias) {
+    console.log(`Note: "${rawId}" is an alias for "${alias}".`);
+    return alias;
+  }
+  return rawId;
+}
+
 const delegationFile = {
   'task-tool': 'task-tool.md',
   subagent: 'subagent.md',
@@ -23,16 +38,19 @@ const delegationFile = {
   'skill-only': 'skill-only.md',
 };
 
-function skillBody(tool) {
+function relFromSkill(skillsDir, targetPath) {
+  const skillDir = posix.join(skillsDir, 'skill-name');
+  return posix.relative(skillDir, targetPath);
+}
+
+function buildProductSkillBody(tool) {
   const del = delegationFile[tool.delegation] || 'inline-role.md';
-  if (!delegationFile[tool.delegation]) {
-    console.warn(`  warn: unknown delegation "${tool.delegation}" for ${tool.id}, using inline-role.md`);
-  }
+  const r = (p) => relFromSkill(tool.skillsDir, p);
   return `---
 name: build-product
 description: >-
-  Orchestrates full product development from requirements to deployed microservices.
-  Platform: ${tool.name} (${tool.id}). Runs 14 phases via specialized agents.
+  Orchestrates full product development from requirements to deployed, verified microservices.
+  Platform: ${tool.name} (${tool.id}). Runs 15-agent ensemble via OpenSpec v2.
   Use when user invokes /build-product or asks to build a new product from scratch.
 disable-model-invocation: true
 ---
@@ -41,25 +59,50 @@ disable-model-invocation: true
 
 **Platform ID:** \`${tool.id}\`  
 **Delegation:** \`${tool.delegation}\`  
-**Parallel agents:** ${tool.parallelAgents}
+**Parallel agents:** ${tool.parallelAgents} (worktree isolation: ${Boolean(tool.worktreeIsolation)})  
+**OpenSpec invocation:** \`${tool.skillInvocation || '/openspec'}\`
 
 ## Instructions
 
-1. Load [build-product/SKILL.core.md](../../../build-product/SKILL.core.md)
-2. Load [build-product/bootstrap.md](../../../build-product/bootstrap.md) if \`.project/runtime.json\` is missing
-3. Load [platforms/delegation/${del}](../../../platforms/delegation/${del})
+1. Load [build-product/SKILL.core.md](${r('build-product/SKILL.core.md')})
+2. Load [build-product/bootstrap.md](${r('build-product/bootstrap.md')}) if \`.project/runtime.json\` is missing
+3. Load [platforms/delegation/${del}](${r(`platforms/delegation/${del}`)}) and [platforms/delegation/ensemble.md](${r('platforms/delegation/ensemble.md')})
 4. Verify \`.project/runtime.json\` → \`platformId: "${tool.id}"\`
 
 All paths relative to repository root.
 `;
 }
 
+function verifyProductSkillBody(tool) {
+  const r = (p) => relFromSkill(tool.skillsDir, p);
+  return `---
+name: verify-product
+description: >-
+  Independent fresh-context verification and policy check for OpenSpec specs, APIs, UI,
+  security boundaries, and measurable SLO targets.
+  Use when user invokes /verify-product or after implementation phases.
+---
+
+# Verify Product — ${tool.name}
+
+Run independent verification in a **fresh context** (do not carry implementer assumptions).
+
+## Instructions
+
+1. Load [.agents/12-verifier.md](${r('.agents/12-verifier.md')}) — independent verification & measurable target loop
+2. Load [.agents/13-checker.md](${r('.agents/13-checker.md')}) — policy & reasoning audit against \`PRODUCT.md\`, \`DESIGN.md\`, \`SECURITY.md\`
+3. Load [playbooks/08-verification-and-routines.md](${r('playbooks/08-verification-and-routines.md')})
+4. Read \`.project/state.json\` and \`.project/board.md\`, run \`npm run openspec:validate\`, and record \`VERIFY\` / \`CHECK\` entries.
+`;
+}
+
 /** @returns {string[]} paths written */
 export function generatePlatformSkills(projectRoot, toolIds) {
   const registry = loadRegistry(projectRoot);
-  const selected = new Set(toolIds);
+  const resolvedIds = toolIds.map((id) => resolveToolId(registry, id));
+  const selected = new Set(resolvedIds);
   const written = [];
-  const unknown = toolIds.filter((id) => !registry.tools.some((t) => t.id === id));
+  const unknown = resolvedIds.filter((id) => !registry.tools.some((t) => t.id === id));
 
   if (unknown.length > 0) {
     console.error(`Unknown platform ID(s): ${unknown.join(', ')}`);
@@ -69,12 +112,20 @@ export function generatePlatformSkills(projectRoot, toolIds) {
 
   for (const tool of registry.tools) {
     if (!selected.has(tool.id)) continue;
-    const dir = join(projectRoot, tool.skillsDir, 'build-product');
-    mkdirSync(dir, { recursive: true });
-    const path = join(dir, 'SKILL.md');
-    writeFileSync(path, skillBody(tool));
-    written.push(path);
+
+    const buildDir = join(projectRoot, tool.skillsDir, 'build-product');
+    mkdirSync(buildDir, { recursive: true });
+    const buildPath = join(buildDir, 'SKILL.md');
+    writeFileSync(buildPath, buildProductSkillBody(tool));
+    written.push(buildPath);
     console.log(`  ${tool.skillsDir}/build-product/SKILL.md`);
+
+    const verifyDir = join(projectRoot, tool.skillsDir, 'verify-product');
+    mkdirSync(verifyDir, { recursive: true });
+    const verifyPath = join(verifyDir, 'SKILL.md');
+    writeFileSync(verifyPath, verifyProductSkillBody(tool));
+    written.push(verifyPath);
+    console.log(`  ${tool.skillsDir}/verify-product/SKILL.md`);
   }
 
   if (written.length === 0) {
@@ -131,5 +182,5 @@ if (process.argv[1]?.endsWith('generate-platform-skills.mjs')) {
   const root = join(__dirname, '..');
   const toolIds = parseToolsArg(process.argv.slice(2), root);
   const n = generatePlatformSkills(root, toolIds);
-  console.log(`\nGenerated ${n.length} platform skill(s).`);
+  console.log(`\nGenerated ${n.length} platform skill file(s).`);
 }

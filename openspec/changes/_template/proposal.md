@@ -2,18 +2,18 @@
 
 ## Why
 
-<!-- Business motivation from requirements.md -->
+<!-- Business motivation from docs/requirements.md and PRODUCT.md -->
 
 ## What
 
-<!-- Summary of capabilities being added -->
+<!-- Summary of capabilities being added (behavior-based capability names) -->
+
+## Non-Goals
+
+<!-- Explicit scope boundaries to prevent drift -->
 
 ## Impact
 
 - Affected specs: ...
 - Affected services: ...
-
-## Tasks
-
-- [ ] Task 1
-- [ ] Task 2
+- Security / Threat impact (SECURITY.md): ...

@@ -22,6 +22,7 @@ Do **not** add `postcss.config.js` or `@tailwind base/components/utilities` (Tai
 
 ## Inputs
 
+- `DESIGN.md` (UI states, accessibility, Tailwind v4 rules)
 - `docs/pages-spec.md`
 - `docs/requirements.md`
 - `docs/tech-stack.md` (approved)

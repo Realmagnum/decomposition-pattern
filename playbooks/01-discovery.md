@@ -17,10 +17,10 @@
 ## OpenSpec
 
 ```bash
-/opsx:propose "ProjectName — initial requirements"
+/openspec-propose "ProjectName — initial requirements"
 ```
 
-Link `docs/requirements.md` content to `openspec/changes/{id}/specs/`.
+Create `PRODUCT.md`, `DESIGN.md`, and `SECURITY.md` from `templates/docs/` alongside `docs/requirements.md` and `openspec/changes/{id}/specs/`.
 
 ## Quality checklist
 

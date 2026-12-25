@@ -2,7 +2,7 @@
 
 One AI platform per project — configured via `npm run setup`.
 
-Registry: [registry.json](registry.json) (same IDs as OpenSpec)
+Registry: [registry.json](registry.json) (aligned with OpenSpec v2.4.2, 47+ tools + `agents` universal target).
 
 ## Setup (recommended)
 
@@ -11,45 +11,35 @@ npm install
 npm run setup -- --tool cursor --clean
 ```
 
-OpenSpec — локальная dev-зависимость, без глобальной установки.
-
 | Flag | Description |
 |------|-------------|
-| `--tool <id>` | Platform ID (`cursor`, `claude`, …) |
+| `--tool <id>` | Platform ID (`cursor`, `claude`, `antigravity`, `devin`, `codex`, …) |
 | `--detect` | Guess from environment |
 | `--clean` | Remove other platform folders from project root |
+| `--scope project\|global` | OpenSpec skill scope (default: `project`) |
+| `--language <lang>` | Artifact language for `openspec init --language` |
 | `--skip-openspec` | Skip `openspec init` |
 | `--list` | Print all platform IDs |
 
-Interactive (no flags): `npm run setup`
+## Shared `.agents/skills/` & Own-Folder Tools
 
-## What appears in project root
+- **Shared `.agents/skills/`**: Cursor, Antigravity, Codex, Cline, Gemini CLI, GitHub Copilot, OpenCode, Zed, Universal (`agents`), etc.
+- **Own-folder tools**: Claude Code (`.claude/skills/`), Devin Desktop (`.devin/skills/`), Kiro (`.kiro/skills/`), etc.
+- **Aliases**: `windsurf` resolves to `devin` (Devin Desktop).
+- **Retired**: `amazon-q` was retired in OpenSpec 2.0 in favor of `kiro`.
 
-After `npm run setup -- --tool cursor --clean`:
+## Generated Skills
 
-```
-my-product/
-├── .cursor/skills/build-product/   ← only Cursor
-├── .project/runtime.json
-├── openspec/                       ← if OpenSpec installed
-├── build-product/                  ← framework core (always)
-├── .agents/
-└── …
-```
-
-No `.claude/`, `.windsurf/`, etc. unless you run setup for those tools separately.
-
-## Supported tool IDs
-
-`amazon-q`, `antigravity`, `auggie`, `bob`, `claude`, `cline`, `codex`, `forgecode`, `codebuddy`, `continue`, `costrict`, `crush`, `cursor`, `factory`, `gemini`, `github-copilot`, `iflow`, `junie`, `kilocode`, `kimi`, `kiro`, `lingma`, `opencode`, `pi`, `qoder`, `qwen`, `roocode`, `trae`, `vibe`, `windsurf`
+`npm run setup` generates two skills in `{skillsDir}/`:
+- `build-product/SKILL.md` (`/build-product`) — 15-agent ensemble orchestrator
+- `verify-product/SKILL.md` (`/verify-product`) — standalone independent Verifier + Checker
 
 ## Delegation modes
 
-| Mode | Platforms | Parallel |
-|------|-----------|----------|
-| `task-tool` | Cursor | Yes (max 4) |
-| `subagent` | Claude Code, Windsurf, RooCode, Cline, Kilo Code | Varies |
-| `slash-command` | Most others | Sequential |
-| `skill-only` | ForgeCode, Kimi, Trae, Vibe | Sequential |
+| Mode | Platforms | Parallel | Worktree Isolation |
+|------|-----------|----------|--------------------|
+| `task-tool` | Cursor | Yes (`maxParallelAgents: 4`) | Yes |
+| `subagent` | Claude Code, Antigravity, Devin Desktop, Codex, OpenCode, etc. | Varies | Yes (for supported tools) |
+| `skill-only` | Universal (`agents`), Copilot, Zed, Kiro, Trae, etc. | Sequential | No |
 
-Details: [delegation/](delegation/)
+Details: [delegation/](delegation/) and [delegation/ensemble.md](delegation/ensemble.md)

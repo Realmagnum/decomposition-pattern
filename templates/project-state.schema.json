@@ -22,10 +22,30 @@
         "frontend",
         "deploy",
         "frontend_tests",
+        "verification",
+        "routines",
         "done"
       ]
     },
     "projectName": { "type": "string" },
+    "boardPath": { "type": "string" },
+    "openspec": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "scope": { "type": "string", "enum": ["project", "global"] },
+        "activeChange": { "type": ["string", "null"] },
+        "storeCheckout": { "type": "string", "enum": ["shared", "dedicated"] }
+      }
+    },
+    "principles": {
+      "type": "object",
+      "properties": {
+        "product": { "type": "boolean" },
+        "design": { "type": "boolean" },
+        "security": { "type": "boolean" }
+      }
+    },
     "approvals": {
       "type": "object",
       "properties": {
@@ -54,6 +74,25 @@
       }
     },
     "baseUrl": { "type": ["string", "null"] },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "pageLoadMs": { "type": "number" },
+        "apiP95Ms": { "type": "number" },
+        "ciDurationSec": { "type": "number" },
+        "consoleErrors": { "type": "integer" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["pending", "passed", "failed"] },
+        "verifierRunAt": { "type": ["string", "null"], "format": "date-time" },
+        "checkerStatus": { "type": "string", "enum": ["pending", "passed", "failed"] },
+        "findingsCount": { "type": "integer" },
+        "metrics": { "type": "object" }
+      }
+    },
     "e2eLastRun": {
       "type": "object",
       "properties": {

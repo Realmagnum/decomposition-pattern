@@ -11,8 +11,8 @@
    - Mermaid service diagram
    - Service table with DB names, aggregates, pages
    - Domain events
-3. Update `.project/state.json` → `services[]`
-4. **Auto-gate:** orchestrator sets `approvals.architecture = true` when `architecture.md` is complete
+3. Update `.project/state.json` → `services[]` and generate `docs/architecture-map.html` (interactive explorer)
+4. **Auto-gate:** `13-checker` audits against `PRODUCT.md` / `SECURITY.md`, then orchestrator sets `approvals.architecture = true`
 
 ## Per-service docs (parallel)
 

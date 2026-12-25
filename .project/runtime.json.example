@@ -1,9 +1,13 @@
 {
   "platformId": "cursor",
   "platformName": "Cursor",
+  "skillsDir": ".agents/skills",
   "delegation": "task-tool",
   "parallelAgents": true,
-  "commandSyntax": "hyphen",
+  "maxParallelAgents": 4,
+  "worktreeIsolation": true,
+  "skillInvocation": "/openspec",
+  "openspecScope": "project",
   "detected": false,
   "configuredTools": ["cursor"]
 }

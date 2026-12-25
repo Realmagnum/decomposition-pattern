@@ -18,8 +18,10 @@ Systems analyst: gather requirements, interview the customer about business logi
 
 ## Outputs
 
+- `PRODUCT.md`, `DESIGN.md`, `SECURITY.md` (from `templates/docs/`)
 - `docs/requirements.md` — functional + non-functional requirements
 - `docs/pages-spec.md` — table: route | page name | functionality | user roles
+- Append `[FACT]` / `[DECISION]` summary to `.project/board.md`
 
 ### pages-spec.md format
 

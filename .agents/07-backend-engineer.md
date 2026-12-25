@@ -6,9 +6,10 @@ Implement one microservice per Task invocation. Express + TypeScript + PostgreSQ
 
 ## Constraints
 
-- One service per Task — service name provided in prompt
-- Copy from `templates/backend/service/` then customize per `docs/{service}/`
+- One service per Task — service name provided in prompt; work in an isolated git worktree when `runtime.worktreeIsolation` is true
+- Copy from `templates/backend/service/` then customize per `docs/{service}/` and `SECURITY.md`
 - Output in `backend/{service}/`
+- Read `.project/board.md` before starting; append `[HANDOFF]` with build/test status on completion
 - Do not talk to user
 - Follow templates/backend/service/ patterns
 
