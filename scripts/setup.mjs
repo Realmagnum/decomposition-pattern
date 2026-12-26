@@ -214,29 +214,34 @@ function writeRuntimeJson(tool, detected, scope) {
   console.log('  wrote .project/runtime.json');
 }
 
-function resolveOpenspecBin() {
-  const binName = process.platform === 'win32' ? 'openspec.cmd' : 'openspec';
-  const local = join(root, 'node_modules', '.bin', binName);
-  if (existsSync(local)) return local;
-  return null;
+function resolveOpenspecEntry() {
+  const entry = join(root, 'node_modules', '@fission-ai', 'openspec', 'bin', 'openspec.js');
+  return existsSync(entry) ? entry : null;
 }
 
 function runOpenspecInit(toolId, { scope, language }) {
-  const bin = resolveOpenspecBin();
-  if (!bin) {
+  const entry = resolveOpenspecEntry();
+  if (!entry) {
     console.warn('\n  openspec not found — run: npm install');
     console.warn('  Then re-run setup or: npm run openspec -- init --scope', scope, '--tools', toolId);
     console.warn('  Using docs/ fallback for now.');
     return false;
   }
-  const initArgs = ['init', '--scope', scope, '--tools', toolId];
+  const configPath = join(root, 'openspec/config.yaml');
+  const initArgs = [entry, 'init', '--scope', scope, '--tools', toolId];
   if (language) {
-    initArgs.push('--language', language);
+    if (!existsSync(configPath)) {
+      initArgs.push('--language', language);
+    } else {
+      const cfg = readFileSync(configPath, 'utf8');
+      if (!cfg.includes(`Language: ${language}`)) {
+        writeFileSync(configPath, cfg.replace(/^context:\s*\|\r?\n/m, (m) => `${m}  Language: ${language}.\n`));
+      }
+    }
   }
-  const result = spawnSync(bin, initArgs, {
+  const result = spawnSync(process.execPath, initArgs, {
     cwd: root,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
   });
   if (result.error?.code === 'ENOENT') {
     console.warn('\n  openspec CLI not found — run: npm install');
