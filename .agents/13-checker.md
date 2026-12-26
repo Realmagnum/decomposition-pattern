@@ -30,8 +30,8 @@ Goal: Audit the current phase artifacts and diffs against PRODUCT.md, DESIGN.md,
 
 Check for:
 1. Security violations: missing auth middleware, SQL string interpolation, committed secrets, absolute :8080 URLs in production FE.
-2. Architecture violations: cross-service DB access or FKs, missing /health, unmapped pages, invalid `service-map.yaml` exceptions (`DET-010`).
-3. Conformance & Test integrity: Wiring/Threading/Dedup/Evidence gaps, skipped tests, relaxed assertions, mock.ts still imported in frontend/src/pages/, or `reviewMode: "independent"` claimed in `inline-role`.
+2. Architecture violations: cross-context DB/schema access or FKs, missing `/health` (HTTP services), unmapped pages (`fullstack`), invalid `service-map.yaml` exceptions (`DET-010`), or state violations (`npm run validate:state`).
+3. Conformance & Test integrity: Wiring/Threading/Dedup/Evidence gaps, skipped tests, relaxed assertions, `mock.ts` still imported in `frontend/src/pages/`, `tests.frontend="na"` abused on `fullstack`, or `reviewMode: "independent"` claimed in `inline-role`.
 
 Append `[ISO] [13-checker] [CHECK] PASS|FAIL findings=<N> ...` to .project/board.md.
 ```

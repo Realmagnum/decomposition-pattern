@@ -1,19 +1,18 @@
-# Decomposition Pattern v2.1 — AI Product Ensemble
+# Decomposition Pattern v2.2 — Adaptive AI Product Ensemble
 
-Мультиагентный фреймворк для **49 AI-сред** на базе **OpenSpec v2.4.2**: от ТЗ заказчика и конституционных принципов (`PRODUCT.md`, `DESIGN.md`, `SECURITY.md`) до протестированного, верифицированного и развёрнутого продукта с микросервисной архитектурой.
+Мультиагентный фреймворк для **49 AI-сред** на базе **OpenSpec v2.4.2**: от ТЗ заказчика и конституционных принципов (`PRODUCT.md`, `DESIGN.md`, `SECURITY.md`) до протестированного, верифицированного и развёрнутого продукта — с адаптацией под топологию (`microservices`, `modular-monolith`, `single-service`), поверхность (`fullstack`, `api-only`, `cli-worker`), режим (`greenfield`, `brownfield`) и стек (`node-ts-react` по умолчанию или произвольный стек из `docs/tech-stack.md`).
 
-**Запуск:** `/build-product` (с нуля), `/investigate-feature` (read-only исследование фичи в готовых сервисах) или `/verify-product` (независимая верификация).
+**Запуск:** `/build-product` (сборка или эволюция по профилю), `/investigate-feature` (read-only исследование фичи в существующих сервисах/модулях) или `/verify-product` (независимая верификация).
 
 ---
 
-## Что нового в v2.0
+## Что нового в v2.2 (поверх базы v2.0–2.1)
 
-- **OpenSpec v2.4.2** (Node.js `>=22.20.0`): единая папка `.agents/skills/`, роутер `/openspec` (вместо удалённых `/opsx:*`), `openspec/config.yaml`, Lifecycle Actions, Presets (`openspec/presets/decomposition-pattern.yaml`), Dedicated Store Checkouts и `openspec validate --strict --report findings`.
-- **Ensemble-архитектура (15 агентов)**: к специалистам добавлены **Independent Verifier** (`12-verifier`, свежий контекст + цикл оптимизации под числовые SLO), **Policy & Reasoning Checker** (`13-checker`, Auto Mode аудит диффов и тестов) и **Routines Engineer** (`14-routines-engineer`).
-- **Плотная доска координации (`.project/board.md`)**: компактный агент-агентный лог решений, фактов, блокеров и верификации.
-- **Конституционные принципы**: шаблоны `PRODUCT.md`, `DESIGN.md`, `SECURITY.md` в `templates/docs/`.
-- **Изолированные параллельные воркспейсы**: git worktrees + `checkout: dedicated` для параллельной разработки сервисов без конфликтов.
-- **Интерактивная карта архитектуры**: `docs/architecture-map.html` в дополнение к Mermaid.
+- **Адаптивный профиль проекта (`state.profile`)**: маршрутизация стейт-машины по 4 осям (`mode`, `topology`, `surface`, `stackPreset`) — `api-only` и `cli-worker` пропускают UI/прототип/Playwright без фальшивых заглушек, `modular-monolith` проверяет границы модулей через `service-map.yaml` (`modules/*/service-map.yaml`) с изолированными схемами БД, а кастомные стеки (`Python/FastAPI`, `Go`, `Rust`, `Next.js`) сохраняют контрактные инварианты на нативных тест-раннерах.
+- **Детерминированный валидатор состояния и гейтов (`validate:state`)**: проверка `.project/state.json` + `.project/runtime.json` (`STATE-001..004`, < 50 мс) — блокирует пропуск обязательных гейтов, подмену `reviewMode: "independent"` в односессионном режиме и обход E2E через `tests.frontend = "na"` на `fullstack`-проектах.
+- **Детерминированный валидатор архитектуры (`validate:arch` / `validate:arch:design`)**: проверка `docs/*/`, `services/*/` и `modules/*/service-map.yaml` (`DET-001..006`, `DET-010`, `DET-016`, < 1 с) со строгой валидацией элементов YAML, сверкой против `.project/state.json`, точечными `scope`-исключениями и автогенерацией `docs/architecture-map.html` (`npm run render:arch`).
+- **Контракт узкого возврата субагентов (`<= 15 строк`)**: защита контекстного окна оркестратора от раздувания на параллельных волнах (`STATUS | ARTIFACTS | PROOF | BOARD | BLOCKERS`).
+- **Read-only исследование фич (`/investigate-feature`), `9-dim Clarify Gate` и 5 Conformance Passes**: закрытие распределённых неоднозначностей до кода и независимая проверка `Wiring`, `Emission`, `Threading`, `Dedup`, `Evidence` на базе OpenSpec v2.4.2.
 
 ---
 
@@ -45,9 +44,12 @@ npm run setup -- --tool cursor --clean
 | Команда | Описание |
 |---------|----------|
 | `npm run setup` | Интерактивная настройка платформы |
-| `npm run validate` | Проверка `platforms/registry.json`, `.gitignore` и делегирования |
-| `npm run validate:arch` | Детерминированная проверка `service-map.yaml` (`DET-001..016`, < 1 с) |
-| `npm run benchmark` | Прогон фикстур валидатора архитектуры (проверка правил и детерминизма) |
+| `npm run validate` | Проверка `platforms/registry.json`, `.gitignore`, шаблона `state.json.example`, паритета OpenSpec-пресета и Markdown-ссылок |
+| `npm run validate:state` | Детерминированная проверка `.project/state.json` + `.project/runtime.json` (`STATE-001..004`, гейты, профиль, честный `reviewMode`) |
+| `npm run validate:arch` | Полная проверка `service-map.yaml` (`docs/`, `services/`, `modules/`) и тест-файлов `edge_cases[]` (`DET-001..016`, < 1 с) |
+| `npm run validate:arch:design` | Проверка `service-map.yaml` на этапе `api_design` (до генерации тест-файлов `backend/`) |
+| `npm run render:arch` | Детерминированная генерация `docs/architecture-map.html` из `docs/*/`, `services/*/`, `modules/*/service-map.yaml` |
+| `npm run benchmark` | Прогон фикстур валидатора архитектуры (проверка правил, фаз и детерминизма) |
 | `npm run openspec:validate` | `openspec validate --all --strict --report findings` |
 | `npm run openspec:lifecycle` | Просмотр настроенных Lifecycle Actions |
 | `npm run openspec:view` | Дашборд OpenSpec |

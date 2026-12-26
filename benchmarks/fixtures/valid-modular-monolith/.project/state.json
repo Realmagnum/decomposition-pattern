@@ -1,0 +1,34 @@
+{
+  "phase": "done",
+  "projectName": "py-billing-monolith",
+  "profile": {
+    "mode": "brownfield",
+    "topology": "modular-monolith",
+    "surface": "api-only",
+    "stackPreset": "python-fastapi"
+  },
+  "approvals": {
+    "requirements": true,
+    "techStack": true,
+    "pages": false,
+    "prototype": false,
+    "batchApprovals": true,
+    "architecture": true,
+    "apiSpecs": true
+  },
+  "services": ["billing", "inventory"],
+  "baseUrl": "http://localhost:8000",
+  "tests": { "backend": "passed", "frontend": "na" },
+  "verification": {
+    "status": "passed",
+    "reviewMode": "independent",
+    "checkerStatus": "passed",
+    "conformance": {
+      "wiring": "passed",
+      "emission": "passed",
+      "threading": "passed",
+      "dedup": "passed",
+      "evidence": "passed"
+    }
+  }
+}

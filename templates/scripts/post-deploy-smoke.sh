@@ -46,6 +46,9 @@ for path in "${PATHS[@]}"; do
   if [[ "$code" == "404" ]]; then
     echo "FAIL (404 — nginx/gateway routing broken)"
     failed=1
+  elif [[ "$code" == "000" || "$code" =~ ^5[0-9][0-9]$ ]]; then
+    echo "FAIL (HTTP $code — upstream unreachable or server error)"
+    failed=1
   elif [[ "$code" == "401" || "$code" == "403" ]]; then
     echo "OK ($code — route exists, auth required)"
   elif [[ "$code" == "200" ]]; then

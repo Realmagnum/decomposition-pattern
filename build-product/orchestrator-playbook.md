@@ -2,55 +2,45 @@
 
 ## Initial state
 
-Create `.project/state.json`:
+Copy `.project/state.json.example` → `.project/state.json` (schema: `templates/project-state.schema.json`), preserving `profile`, `openspec`, `principles`, `targets`, and `verification` (`reviewMode`, `conformance`).
 
-```json
-{
-  "phase": "bootstrap",
-  "projectName": "",
-  "approvals": {
-    "requirements": false,
-    "techStack": false,
-    "pages": false,
-    "prototype": false,
-    "batchApprovals": false,
-    "architecture": false,
-    "apiSpecs": false
-  },
-  "services": [],
-  "deployTarget": null,
-  "baseUrl": null,
-  "tests": { "backend": "pending", "frontend": "pending" },
-  "prototypeReviewIterations": 0,
-  "testFixIterations": { "backend": 0, "frontend": 0 }
-}
-```
+Create `.project/runtime.json` during bootstrap — see [bootstrap.md](bootstrap.md), and `.project/board.md` from `.project/board.md.example`.
 
-Create `.project/runtime.json` during bootstrap — see [bootstrap.md](bootstrap.md).
+## Adaptive Project Profile (`state.profile`)
+
+Lock `state.profile` during `discovery` / `tech_stack` so the state machine adapts to project scope without dead boilerplate:
+
+| Field | Values (first = default) | Routing effect |
+|-------|--------------------------|----------------|
+| `mode` | `greenfield` \| `brownfield` | `brownfield` audits existing code/contracts first (see `playbooks/09-investigate-feature.md`), skips greenfield `pages`/`prototype` unless re-prototyping UI, confirms existing deploy config at `batch_approvals`, and applies incremental OpenSpec deltas instead of overwriting from blank `templates/`. |
+| `topology` | `microservices` \| `modular-monolith` \| `single-service` | `microservices` (`>= 2` services): DB-per-service + `service-map.yaml` + `gateway`. `modular-monolith` (`>= 2` modules in 1 deployable unit): isolated DB schema per module + `service-map.yaml` (`validate:arch`), skips `gateway` unless BFF needed. `single-service` (`1` service): skips `gateway` and multi-service `service-map.yaml`. |
+| `surface` | `fullstack` \| `api-only` \| `cli-worker` | `fullstack`: full UI + API pipeline. `api-only`: skips `pages`, `prototype*`, `frontend`, `frontend_tests`; sets `tests.frontend = "na"`, `targets.pageLoadMs = null`, `targets.consoleErrors = null`. `cli-worker`: also skips `gateway` and HTTP `baseUrl` smoke (`baseUrl = null`, `targets.apiP95Ms = null`). |
+| `stackPreset` | `node-ts-react` \| `<custom>` | `node-ts-react` copies `templates/`. Any custom stack approved in `docs/tech-stack.md` (e.g. `python-fastapi`, `go`, `rust`, `nextjs`) uses native build/test tools while keeping OpenAPI/schema, migrations, `/health`, `service-map.yaml`, and 5 Conformance Pass invariants. |
 
 ## Phase transitions
 
-| From | Action | To | Gate |
-|------|--------|-----|------|
-| bootstrap | detect platform → runtime.json; `npm run openspec -- init`; set projectName | discovery | — |
-| discovery | Delegate: 01-system-analyst | tech_stack | user approves requirements.md |
-| tech_stack | Delegate: 02-tech-advisor | pages | user approves tech-stack.md |
-| pages | Delegate: 01-system-analyst (pages) | prototype | user approves pages-spec.md |
-| prototype | Delegate: 03-prototype-designer | prototype | dev server + styled UI OK |
-| prototype | Orchestrator: `npm install`, start `npm run dev` (background), message user | prototype | user reviews styled UI |
-| prototype | Delegate: 04-prototype-reviewer (loop) | prototype_review | user approves OR max 5 iterations |
-| prototype_review | batch questions → deploy.json | batch_approvals | all batch answers recorded |
-| batch_approvals | Delegate: 05-architect | architecture | **auto:** `docs/architecture.md` complete → `approvals.architecture = true` |
-| architecture | Delegate: 06-api-designer × N (parallel if allowed) | api_design | **auto:** all `docs/{service}/api.yaml` + `db.md` → `approvals.apiSpecs = true` |
-| api_design | Delegate: 06-api-designer (gateway) | gateway | `docs/api-gateway.yaml` exists |
-| gateway | **Parallel:** 07-backend-engineer × N + 10-frontend-engineer (phase A scaffold) | backend | all services exist in `backend/` |
-| backend | Delegate: 07-backend-engineer (compose) | backend | `backend/docker-compose.yaml` |
-| backend | Delegate: 08-backend-test-engineer × N | backend_tests | `tests.backend = passed` |
-| backend_tests | Delegate: 10-frontend-engineer (phase B integration) | frontend | FE works with live API |
-| frontend | Delegate: 09-devops-engineer | deploy | `baseUrl` set, API smoke via `$baseUrl/api/*` OK |
-| deploy | Delegate: 11-frontend-test-engineer | frontend_tests | `tests.frontend = passed` (Playwright exit 0 vs `baseUrl`) |
-| frontend_tests | Delegate: 12-verifier (fresh context) + 13-checker (Auto Mode) | verification | `verification.status = passed` & `checkerStatus = passed` |
-| verification | Optional: 14-routines-engineer | done | notify user with URL + metrics |
+Each row describes the work executed **while `state.phase === Phase`**, the exit gate, and the `Next` phase written to `state.phase`:
+
+| Phase (`state.phase`) | Action executed in this phase | Exit Gate | Next |
+|-----------------------|-------------------------------|-----------|------|
+| `bootstrap` | Detect platform → `runtime.json`, `board.md`; `npm run openspec -- init`; set `projectName` | `projectName` set | `discovery` |
+| `discovery` | Delegate `01-system-analyst` (map existing repo first if `mode=brownfield`) | user approves `requirements.md` (`approvals.requirements = true`) | `tech_stack` |
+| `tech_stack` | Delegate `02-tech-advisor` → lock `state.profile` | user approves `tech-stack.md` (`approvals.techStack = true`) | `pages` (if `fullstack` & `greenfield`), else `batch_approvals` |
+| `pages` | *(fullstack + greenfield)* Delegate `01-system-analyst` (pages) → `docs/pages-spec.md` | user approves `pages-spec.md` (`approvals.pages = true`) | `prototype` |
+| `prototype` | *(fullstack + greenfield)* Delegate `03-prototype-designer`; Orchestrator runs `npm install` + background `npm run dev`, messages user | dev server + styled UI renders | `prototype_review` |
+| `prototype_review` | *(fullstack + greenfield)* Delegate `04-prototype-reviewer` feedback loop | user approves (`approvals.prototype = true`) OR max 5 iterations | `batch_approvals` |
+| `batch_approvals` | Ask batch deploy/infra questions (or confirm existing deploy in `brownfield`) → `.project/deploy.json` | answers recorded (`approvals.batchApprovals = true`) | `architecture` |
+| `architecture` | Delegate `05-architect` → `docs/architecture.md` + `state.services[]` | **auto:** `docs/architecture.md` + `13-checker` → `approvals.architecture = true` | `api_design` |
+| `api_design` | Delegate `06-api-designer` × N (parallel if allowed) → `api.yaml`, `db.md`, `service-map.yaml` | **auto:** `validate:arch:design` + `render:arch` (when `services >= 2`) + `13-checker` (sets `approvals.apiSpecs = true` if skipping `gateway`) | `gateway` (if `surface!=cli-worker` & (`topology=microservices` or BFF needed)), else `backend` |
+| `gateway` | *(HTTP MSA or BFF)* Delegate `06-api-designer` (gateway) → `docs/api-gateway.yaml` | **auto:** `docs/api-gateway.yaml` + `13-checker` → `approvals.apiSpecs = true` | `backend` |
+| `backend` | **Parallel:** `07-backend-engineer` × N (+ `10-frontend-engineer` phase A if `fullstack`), then `docker-compose.yaml` (if Docker) | all units build cleanly | `backend_tests` |
+| `backend_tests` | Delegate `08-backend-test-engineer` × N | `tests.backend = "passed"` & `npm run validate:arch` exit 0 | `frontend` (if `fullstack`), else `deploy` |
+| `frontend` | *(fullstack only)* Delegate `10-frontend-engineer` (phase B live API integration) | FE works with live API (no `mock.ts` imports) | `deploy` |
+| `deploy` | Delegate `09-devops-engineer` → start stack, set `baseUrl` (HTTP surfaces), run smoke, write `docs/deploy-log.md` | smoke exit 0 (`baseUrl` set for HTTP surfaces) | `frontend_tests` (if `fullstack`), else set `tests.frontend = "na"` → `verification` |
+| `frontend_tests` | *(fullstack only)* Delegate `11-frontend-test-engineer` → unit + Playwright E2E vs `state.baseUrl` | `tests.frontend = "passed"` & `e2eLastRun` recorded | `verification` |
+| `verification` | Delegate `12-verifier` (fresh context) + `13-checker` + `npm run validate:state` | `verification.status = "passed"`, `checkerStatus = "passed"`, `validate:state` exit 0 | `routines` (optional) or `done` |
+| `routines` | *(optional)* Delegate `14-routines-engineer` | all tests + `npm run validate:state` exit 0 | `done` |
+| `done` | Notify user with URL/CLI + metrics; `/openspec-archive-change` | `npm run validate:state` exit 0 | — |
 
 **Delegate** = follow `.project/runtime.json` → `delegation` mode in `platforms/delegation/`.
 
@@ -63,7 +53,8 @@ After subagent DoD is met, orchestrator sets approval and advances **without ask
 
 ### User-gates (explicit approval required)
 
-- `requirements`, `techStack`, `pages`, `prototype`, `batchApprovals`
+- Always required: `requirements`, `techStack`, `batchApprovals`
+- Also required when `profile.surface === "fullstack"` and `profile.mode === "greenfield"`: `pages`, `prototype`
 
 ## Batch approvals (after prototype)
 
@@ -103,7 +94,7 @@ After agent 03 completes:
 
 ## Parallel agent limits
 
-When `runtime.parallelAgents` is true (Cursor, Claude Code, Windsurf):
+When `runtime.parallelAgents` is true (Cursor, Claude Code, Antigravity, Devin Desktop, Codex, …):
 
 - API design: max 4 concurrent
 - **After gateway:** backend implementation + frontend scaffold (phase A) — max 4 concurrent total
@@ -139,10 +130,10 @@ Fallback: write to `docs/requirements.md`, `docs/tasks.md` without OpenSpec CLI.
 
 ## Completion checklist
 
-- [ ] All services in docker compose healthy
-- [ ] API smoke via `$baseUrl/api/*` (401 without token, not 404)
-- [ ] Frontend at baseUrl loads authenticated routes
-- [ ] Backend tests passed all services
-- [ ] Frontend e2e passed all routes from pages-spec.md against `state.baseUrl`
-- [ ] `docs/deploy-log.md` written with smoke + e2e results
-- [ ] User receives final URL and run instructions
+- [ ] `npm run validate:state` and `npm run validate:arch` (when `services.length >= 2`) exit 0
+- [ ] All deployed services/containers healthy (or CLI/worker entrypoint verified for `cli-worker`)
+- [ ] HTTP surfaces (`fullstack`, `api-only`): API smoke via `$baseUrl` (401 without token, not 404)
+- [ ] `fullstack` only: Frontend loads authenticated routes & Playwright e2e passed all routes from `pages-spec.md` against `state.baseUrl`
+- [ ] Backend/module tests passed across all units (`tests.backend === "passed"`)
+- [ ] `docs/deploy-log.md` written with smoke + test results
+- [ ] User receives final URL (or CLI usage) and run instructions

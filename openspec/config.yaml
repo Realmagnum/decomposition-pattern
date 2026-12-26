@@ -2,11 +2,12 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  Framework: Decomposition Pattern v2.0 (AI Product Factory, multi-agent ensemble).
-  Architecture: Microservice Architecture (MSA) with DDD bounded contexts, database-per-service (PostgreSQL), UUID primary keys, snake_case columns, and API Gateway (/api/*).
+  Framework: Decomposition Pattern v2.2 (Adaptive AI Product Ensemble).
+  Adaptive profile (.project/state.json -> profile): mode (greenfield | brownfield), topology (microservices | modular-monolith | single-service), surface (fullstack | api-only | cli-worker), stackPreset (node-ts-react default or custom approved stack).
+  Architecture defaults: DDD bounded contexts, isolated data ownership (database-per-service in MSA or isolated schema-per-module in modular monolith), UUID primary keys, snake_case columns, and API Gateway (/api/*) when multi-service HTTP.
   Constitutional principles (when present in repo root or docs/): PRODUCT.md, DESIGN.md, SECURITY.md.
   Coordination board: .project/board.md (dense agent-to-agent ledger for decisions, facts, blockers, verification, and checker audits).
-  Verification: Independent Verifier (12-verifier) and Policy/Reasoning Checker (13-checker) audit diffs, specs, and measurable SLO targets before gates pass.
+  Verification: Deterministic gates (validate:state, validate:arch) + Independent Verifier (12-verifier) and Policy/Reasoning Checker (13-checker) audit diffs, specs, and measurable SLO targets before gates pass.
 
 rules:
   proposal:
@@ -17,9 +18,9 @@ rules:
     - Keep requirements concise (MODIFIED requirements <= 500 characters)
     - Trace requirements to PRODUCT.md invariants and SECURITY.md boundaries
   design:
-    - Define DDD bounded contexts, DB-per-service boundaries, and domain events
-    - Specify measurable SLO targets (e.g. API P95, page load ms, CI runtime) and security boundaries
-    - Bind every cross-service risk to an edge_cases[] entry with a concrete test path
+    - Define DDD bounded contexts, isolated data ownership (DB-per-service in MSA or schema-per-module in modular monolith), and domain events
+    - Specify measurable SLO targets (e.g. API P95, page load ms when fullstack, CI runtime) and security boundaries
+    - Bind every cross-service or cross-module risk to an edge_cases[] entry with a concrete test path
   tasks:
     - Every task MUST state explicit verification criteria (test, command, or observable artifact)
     - Group tasks by independent service or bounded context for parallel execution
@@ -32,7 +33,7 @@ operations:
       - Append concise FACT/DECISION/HANDOFF entries to .project/board.md
   archive:
     guidance:
-      - Run openspec validate --strict --report findings before archiving
+      - Run npm run validate:state, npm run validate:arch (when services >= 2), and openspec validate --all --strict --report findings before archiving
       - Confirm 12-verifier and 13-checker gates are green in .project/state.json
 
 lifecycle:
@@ -53,7 +54,7 @@ lifecycle:
     strict-validate-before-archive:
       title: Strict OpenSpec validation before archive
       instructions: |
-        Run `npm run validate:arch` (when services >= 2) and `openspec validate --all --strict --report findings` and verify all measurable targets and checker audits are green before archiving.
+        Run `npm run validate:state`, `npm run validate:arch` (when services >= 2), and `openspec validate --all --strict --report findings` and verify all measurable targets and checker audits are green before archiving.
 
   triggers:
     - on: change.create.before

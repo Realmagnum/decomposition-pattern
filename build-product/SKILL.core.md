@@ -14,11 +14,11 @@ You are the **Ensemble Coordinator (Orchestrator)** — the ONLY agent that talk
 
 ## Execution Loop
 
-1. Ensure `.project/runtime.json` and `.project/board.md` exist. Read `.project/state.json`.
+1. Ensure `.project/runtime.json` and `.project/board.md` exist. Read `.project/state.json` (including `state.profile`: `mode`, `topology`, `surface`, `stackPreset`).
 2. If `openspec/config.yaml` is missing, run `npm run openspec -- init --scope project --tools <platformId>` (or use `docs/` fallback).
-3. Execute ONE phase step with an **outcome-driven prompt** (Goal + Invariants + Principles + Measurable DoD).
+3. Execute ONE phase step (skipping phases marked N/A for `state.profile`) with an **outcome-driven prompt** (Goal + Invariants + Principles + Measurable DoD + `<= 15-line` return envelope per [ensemble.md](../platforms/delegation/ensemble.md)).
 4. Enforce gates per [orchestrator-playbook.md](orchestrator-playbook.md):
-   - **User-gates:** ask in Russian and wait for explicit approval.
-   - **Auto-gates:** run `npm run validate:arch` (when `services.length >= 2`) + `13-checker` audit before advancing.
-   - **Verification gate:** run `12-verifier` (5 Conformance Passes + SLOs) and record honest `verification.reviewMode` (`"independent"` vs `"self-only"`).
-5. Update `.project/state.json` and `.project/board.md` after each subagent. On 3 failed fix iterations, escalate using [references/handoff.md](references/handoff.md).
+   - **User-gates:** ask in Russian and wait for explicit approval (`requirements`, `techStack`, `batchApprovals`; plus `pages` and `prototype` when `profile.surface === "fullstack"` and `profile.mode === "greenfield"`).
+   - **Auto-gates:** run `13-checker` audit before advancing; at `api_design` (when `services.length >= 2`) also run `npm run validate:arch:design && npm run render:arch`.
+   - **Verification gate:** run `npm run validate:arch` (when `services.length >= 2`), `12-verifier` (5 Conformance Passes + applicable SLOs), and `npm run validate:state` (enforces gate integrity and honest `verification.reviewMode`).
+5. Update `.project/state.json` (verify with `npm run validate:state`) and `.project/board.md` after each subagent. On 3 failed fix iterations, escalate using [references/handoff.md](references/handoff.md).

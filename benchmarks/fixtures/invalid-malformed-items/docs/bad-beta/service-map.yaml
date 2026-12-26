@@ -1,0 +1,9 @@
+service:
+  name: bad-beta
+  owned_aggregates: [Beta]
+dependencies:
+  sync: []
+events:
+  published: []
+  consumed:
+    - { event: "wrong.key.v1", dedup_key: "id" }

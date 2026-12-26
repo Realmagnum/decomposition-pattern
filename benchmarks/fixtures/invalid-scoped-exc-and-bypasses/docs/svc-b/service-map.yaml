@@ -1,0 +1,13 @@
+service:
+  name: svc-b
+  owned_aggregates: [Beta]
+dependencies:
+  sync: [svc-a]
+events:
+  published: []
+  consumed: []
+exceptions:
+  - rule: DET-002
+    reason: "One-sided cycle waiver on svc-b must NOT suppress cycle on svc-a"
+    approved_by: "@Realmagnum"
+    expires: "2030-12-31"

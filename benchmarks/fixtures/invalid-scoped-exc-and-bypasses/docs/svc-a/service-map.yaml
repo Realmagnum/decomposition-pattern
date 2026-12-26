@@ -1,0 +1,29 @@
+service:
+  name: svc-a
+  owned_aggregates: [Alpha]
+dependencies:
+  sync: [svc-b]
+events:
+  published:
+    - topic: svc-a.audit.v1
+      write_path: outbox
+  consumed:
+    - topic: typo.missing.v1
+      dedup_key: event_id
+edge_cases:
+  - id: EC-EMPTY-REF
+    description: Anchor-only test path must fail DET-003
+    test: "::phantomTest"
+  - id: EC-DIR-REF
+    description: Directory path instead of test file must fail DET-003
+    test: "docs"
+exceptions:
+  - rule: DET-005
+    scope: { topic: "svc-a.audit.v1" }
+    reason: "Scoped waiver for audit topic must NOT suppress typo.missing.v1 BLOCK"
+    approved_by: "@Realmagnum"
+    expires: "2030-12-31"
+  - rule: DET-004
+    reason: "Invalid calendar date must fail DET-010"
+    approved_by: "@Realmagnum"
+    expires: "2026-02-30"

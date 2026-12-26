@@ -9,12 +9,12 @@
 - `.ssh/` key present if remote (never commit)
 - Pre-write check & rollback plan prepared per `build-product/references/agent-contract.md`
 
-## Production ports
+## Production ports (`fullstack` & `api-only`; for `cli-worker`, verify container/CLI smoke without `baseUrl`)
 
 | Endpoint | Role |
 |----------|------|
-| `state.baseUrl` (e.g. `http://host:8880`) | **Public SPA origin** — browser + API smoke target |
-| `{baseUrl}/api/*` | Proxied by frontend nginx → `api-gateway:8080` (Docker network) |
+| `state.baseUrl` (e.g. `http://host:8880` for `fullstack`, `http://host:8080` for `api-only`) | **Public HTTP origin** — browser (`fullstack`) + API smoke target |
+| `{baseUrl}/api/*` | Proxied by frontend nginx (`fullstack`) or hit directly on gateway/service (`api-only`) |
 | Host `:8080` | Optional direct gateway access for debug — **not** `baseUrl`, not what SPA uses |
 
 ```mermaid

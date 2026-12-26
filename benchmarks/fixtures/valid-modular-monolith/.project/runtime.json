@@ -1,0 +1,5 @@
+{
+  "platformId": "cline",
+  "delegation": "subagent",
+  "parallelAgents": false
+}

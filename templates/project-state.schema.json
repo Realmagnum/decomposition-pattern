@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Build Product State",
   "type": "object",
+  "additionalProperties": false,
   "required": ["phase", "projectName", "approvals", "tests"],
   "properties": {
     "phase": {
@@ -29,8 +30,19 @@
     },
     "projectName": { "type": "string" },
     "boardPath": { "type": "string" },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["greenfield", "brownfield"] },
+        "topology": { "type": "string", "enum": ["microservices", "modular-monolith", "single-service"] },
+        "surface": { "type": "string", "enum": ["fullstack", "api-only", "cli-worker"] },
+        "stackPreset": { "type": "string", "minLength": 1 }
+      }
+    },
     "openspec": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "enabled": { "type": "boolean" },
         "scope": { "type": "string", "enum": ["project", "global"] },
@@ -40,6 +52,7 @@
     },
     "principles": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "product": { "type": "boolean" },
         "design": { "type": "boolean" },
@@ -48,6 +61,7 @@
     },
     "approvals": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "requirements": { "type": "boolean" },
         "techStack": { "type": "boolean" },
@@ -60,7 +74,8 @@
     },
     "services": {
       "type": "array",
-      "items": { "type": "string" }
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
     },
     "deployTarget": {
       "type": ["string", "null"],
@@ -68,31 +83,35 @@
     },
     "tests": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "backend": { "type": "string", "enum": ["pending", "running", "passed", "failed"] },
-        "frontend": { "type": "string", "enum": ["pending", "running", "passed", "failed"] }
+        "frontend": { "type": "string", "enum": ["pending", "running", "passed", "failed", "na"] }
       }
     },
     "baseUrl": { "type": ["string", "null"] },
     "targets": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "pageLoadMs": { "type": "number" },
-        "apiP95Ms": { "type": "number" },
-        "ciDurationSec": { "type": "number" },
-        "consoleErrors": { "type": "integer" }
+        "pageLoadMs": { "type": ["number", "null"] },
+        "apiP95Ms": { "type": ["number", "null"] },
+        "ciDurationSec": { "type": ["number", "null"] },
+        "consoleErrors": { "type": ["integer", "null"], "minimum": 0 }
       }
     },
     "verification": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "status": { "type": "string", "enum": ["pending", "passed", "failed"] },
         "reviewMode": { "type": ["string", "null"], "enum": ["independent", "self-only", null] },
         "verifierRunAt": { "type": ["string", "null"], "format": "date-time" },
         "checkerStatus": { "type": "string", "enum": ["pending", "passed", "failed"] },
-        "findingsCount": { "type": "integer" },
+        "findingsCount": { "type": "integer", "minimum": 0 },
         "conformance": {
           "type": "object",
+          "additionalProperties": false,
           "properties": {
             "wiring": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
             "emission": { "type": "string", "enum": ["pending", "passed", "failed", "na"] },
@@ -106,18 +125,20 @@
     },
     "e2eLastRun": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "status": { "type": "string", "enum": ["passed", "failed"] },
-        "baseUrl": { "type": "string" },
+        "baseUrl": { "type": "string", "minLength": 1 },
         "at": { "type": "string", "format": "date-time" }
       }
     },
-    "prototypeReviewIterations": { "type": "integer", "maximum": 5 },
+    "prototypeReviewIterations": { "type": "integer", "minimum": 0, "maximum": 5 },
     "testFixIterations": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "backend": { "type": "integer", "maximum": 3 },
-        "frontend": { "type": "integer", "maximum": 3 }
+        "backend": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "frontend": { "type": "integer", "minimum": 0, "maximum": 3 }
       }
     }
   }

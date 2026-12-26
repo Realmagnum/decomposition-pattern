@@ -1,0 +1,26 @@
+service:
+  name: billing
+  domain: payments
+  language: python
+  owned_aggregates:
+    - Invoice
+dependencies:
+  sync:
+    - service: stripe-api
+      external: true
+  storage:
+    - type: postgres-schema
+      name: schema_billing
+      owned_by: billing
+events:
+  published:
+    - topic: invoice.paid.v1
+      write_path: outbox
+  consumed:
+    - topic: stripe.charge.succeeded.v1
+      dedup_key: webhook_id
+      external: true
+edge_cases:
+  - id: EC-PY-01
+    description: Duplicate charge webhook is deduplicated
+    test: tests/test_billing.py::test_duplicate_charge

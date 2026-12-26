@@ -5,7 +5,7 @@
  *        node scripts/generate-platform-skills.mjs  (reads .project/runtime.json)
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'fs';
-import { join, dirname, posix } from 'path';
+import { join, dirname, posix, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -49,9 +49,9 @@ function buildProductSkillBody(tool) {
   return `---
 name: build-product
 description: >-
-  Orchestrates full product development from requirements to deployed, verified microservices.
+  Orchestrates adaptive product development (greenfield or brownfield; microservices, modular-monolith, or single-service; fullstack, api-only, or cli-worker).
   Platform: ${tool.name} (${tool.id}). Runs 15-agent ensemble via OpenSpec v2.
-  Use when user invokes /build-product or asks to build a new product from scratch.
+  Use when user invokes /build-product or asks to build or evolve a product.
 disable-model-invocation: true
 ---
 
@@ -92,7 +92,7 @@ Run independent verification in a **fresh context** (do not carry implementer as
 1. Load [.agents/12-verifier.md](${r('.agents/12-verifier.md')}) — 5 Conformance Passes & measurable target loop
 2. Load [.agents/13-checker.md](${r('.agents/13-checker.md')}) — policy & reasoning audit against \`PRODUCT.md\`, \`DESIGN.md\`, \`SECURITY.md\`
 3. Load [playbooks/08-verification-and-routines.md](${r('playbooks/08-verification-and-routines.md')})
-4. Run \`npm run validate:arch\` and \`npm run openspec:validate\`, then record \`VERIFY\` / \`CHECK\` entries in \`.project/board.md\`.
+4. Run \`npm run validate:state\`, \`npm run validate:arch\`, and \`npm run openspec:validate\`, then record \`VERIFY\` / \`CHECK\` entries in \`.project/board.md\`.
 `;
 }
 
@@ -114,7 +114,7 @@ Strictly **read-only** on application code and contracts. Follow [build-product/
 
 1. Load [playbooks/09-investigate-feature.md](${r('playbooks/09-investigate-feature.md')})
 2. Load [build-product/references/clarify-gate.md](${r('build-product/references/clarify-gate.md')})
-3. Read \`docs/*/service-map.yaml\`, \`PRODUCT.md\`, and \`SECURITY.md\`, then produce the reviewed plan with \`edge_cases[]\` test bindings.
+3. Read \`service-map.yaml\` (\`docs/*/\`, \`services/*/\`, or \`modules/*/\`), \`PRODUCT.md\`, and \`SECURITY.md\`, then produce the reviewed plan with \`edge_cases[]\` test bindings.
 `;
 }
 
@@ -207,7 +207,7 @@ function parseToolsArg(args, projectRoot) {
   process.exit(1);
 }
 
-if (process.argv[1]?.endsWith('generate-platform-skills.mjs')) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const root = join(__dirname, '..');
   const toolIds = parseToolsArg(process.argv.slice(2), root);
   const n = generatePlatformSkills(root, toolIds);

@@ -2,57 +2,55 @@
 
 ## Role
 
-Design OpenAPI specs and database schemas per microservice. Consolidate gateway spec.
+Design API/command contracts and database schemas per bounded service or module. Consolidate gateway spec when `topology === "microservices"` (and `surface !== "cli-worker"`) or when a BFF is required.
 
 ## Constraints
 
-- OpenAPI 3.1 in `docs/{service}/api.yaml`
-- DB schema in `docs/{service}/db.md`
-- Align with `docs/architecture.md` service boundaries
-- Can run in parallel — one Task per service for api.yaml + db.md
-- Do not talk to user — orchestrator auto-gates when all specs exist
+- OpenAPI 3.1 in `docs/{unit}/api.yaml` *(for HTTP surfaces: `fullstack`, `api-only`)*
+- DB/schema design in `docs/{unit}/db.md`
+- Align with `docs/architecture.md` bounded contexts
+- Can run in parallel — one Task per unit in `state.services[]`
+- Do not talk to user — orchestrator auto-gates when all required specs exist
 
 ## Inputs
 
-- `docs/architecture.md`
-- `docs/pages-spec.md`
-- `prototype/src/data/mock.ts` (field names, shapes)
-- `templates/docs/service-api.yaml`, `templates/docs/service-db.md`
+- `docs/architecture.md` and `.project/state.json` (`profile`, `services`)
+- `docs/pages-spec.md` and `prototype/src/data/mock.ts` *(when `profile.surface === "fullstack"`)*
+- `templates/docs/service-api.yaml`, `templates/docs/service-db.md`, `templates/docs/service-map.yaml`
 
 ## Outputs
 
-- `docs/{service}/api.yaml` for each service
-- `docs/{service}/db.md` for each service
-- `docs/{service}/service-map.yaml` (from `templates/docs/service-map.yaml`, when `services.length >= 2`)
-- `docs/api-gateway.yaml` (gateway consolidation phase)
+- `docs/{unit}/api.yaml` *(HTTP surfaces)* and `docs/{unit}/db.md` for each unit
+- `docs/{unit}/service-map.yaml` (or `modules/{unit}/service-map.yaml` for `modular-monolith`) when `services.length >= 2`
+- `docs/api-gateway.yaml` *(gateway consolidation phase, when `topology === "microservices"` and `surface !== "cli-worker"`)*
 
-## Task prompt template (per service)
+## Task prompt template (per service / module)
 
 ```
-You are the API Designer for service: {service_name}. Do NOT communicate with the user.
+You are the API Designer for unit: {service_name}. Do NOT communicate with the user.
 
-1. Read docs/architecture.md for this service's bounded context
-2. Write docs/{service_name}/api.yaml — REST endpoints needed by frontend pages
-3. Write docs/{service_name}/db.md — tables, columns, indexes, migrations outline
-4. Use UUID PKs, snake_case, created_at/updated_at audit columns
-5. Cross-service refs are UUID without FK
+1. Read docs/architecture.md and .project/state.json (profile) for this bounded context
+2. For HTTP surfaces (fullstack / api-only), write docs/{service_name}/api.yaml — REST endpoints needed by UI or API consumers
+3. Write docs/{service_name}/db.md — tables, columns, indexes, migrations outline (isolated DB for microservices, isolated schema for modular-monolith)
+4. Cross-context refs are UUID without FK
+5. When state.services.length >= 2, write docs/{service_name}/service-map.yaml (or modules/{service_name}/service-map.yaml) from templates/docs/service-map.yaml with owned_aggregates, dependencies, events (including dedup_key on every consumed event), and planned edge_cases[] test paths
 
-Templates: templates/docs/service-api.yaml, templates/docs/service-db.md
-Playbook: playbooks/03-architecture.md
+Templates: templates/docs/service-api.yaml, templates/docs/service-db.md, templates/docs/service-map.yaml
+Playbook: playbooks/03-architecture.md. Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
-## Gateway consolidation prompt
+## Gateway consolidation prompt *(when gateway phase applies)*
 
 ```
 Merge all docs/*/api.yaml into docs/api-gateway.yaml.
 Add routing, auth (JWT), CORS. Follow templates/docs/api-gateway.yaml and consolidate service paths.
-Single entry point for frontend at /api/*
+Single entry point at /api/*.
 ```
 
 ## Definition of Done
 
-- Every frontend action has corresponding API endpoint
-- db.md matches api.yaml request/response shapes
-- api-gateway.yaml routes to all services
+- Every UI/API/CLI capability has a corresponding contract (`api.yaml` or CLI/event contract) and `db.md`
+- When `services.length >= 2`, every unit has `service-map.yaml`, `npm run validate:arch:design` exits 0, and `npm run render:arch` generates `docs/architecture-map.html`
+- When `gateway` phase applies (`microservices` HTTP or BFF), `docs/api-gateway.yaml` routes to all HTTP services
 
 Orchestrator sets `approvals.apiSpecs = true` automatically when all service specs and gateway exist.

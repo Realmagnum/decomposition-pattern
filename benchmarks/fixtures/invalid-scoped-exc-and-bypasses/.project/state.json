@@ -1,0 +1,7 @@
+{
+  "phase": "verification",
+  "projectName": "scoped-fixture",
+  "approvals": {},
+  "tests": { "backend": "passed", "frontend": "passed" },
+  "services": ["svc-a", "svc-b", "svc-c"]
+}

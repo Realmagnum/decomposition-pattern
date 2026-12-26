@@ -1,5 +1,8 @@
-# Machine-readable service contract (for projects with >= 2 services)
-# Copy to docs/{service}/service-map.yaml and validate via: npm run validate:arch
+# Machine-readable bounded-context contract (for microservices or modular-monolith with >= 2 units)
+# Copy to docs/{unit}/service-map.yaml, services/{service}/service-map.yaml, or modules/{module}/service-map.yaml
+# (service.name MUST match folder name; language can be typescript, python, go, rust, etc.)
+# Design gate: npm run validate:arch:design && npm run render:arch
+# Verify gate: npm run validate:arch
 service:
   name: example-service
   domain: example
@@ -23,6 +26,7 @@ api:
 dependencies:
   sync: []
   storage:
+    # Use type: postgres (DB-per-service in microservices) or type: postgres-schema (isolated schema-per-module in modular-monolith)
     - type: postgres
       name: app_example
       owned_by: example-service
@@ -31,6 +35,10 @@ events:
   published:
     - topic: example.created.v1
       write_path: outbox
+    # Set external: true when published exclusively for external webhook/analytics consumers:
+    # - topic: example.audit.v1
+    #   write_path: outbox
+    #   external: true
   consumed: []
   # Example consumed event:
   # - topic: other.updated.v1
@@ -43,9 +51,10 @@ edge_cases:
     test: backend/example-service/tests/health.test.ts
 
 exceptions: []
-# - rule: DET-005
-#   scope: { topic: "example.created.v1" }
-#   reason: "Published for external webhook consumers"
+# Scoped temporary waiver (only suppresses findings matching scope; DET-001 and DET-010 cannot be suppressed):
+# - rule: DET-006
+#   scope: { storage: "legacy_shared_db" }
+#   reason: "Strangler migration in progress"
 #   approved_by: "@Realmagnum"
-#   adr: "docs/adr/0001-external-events.md"
+#   adr: "docs/adr/0001-db-split.md"
 #   expires: "2027-12-31"

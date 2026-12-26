@@ -6,11 +6,11 @@ Migrate approved prototype to production frontend with real API integration. Run
 
 ## Constraints
 
-- Copy `prototype/` → `frontend/` preserving structure and `DESIGN.md` states (loading/empty/error)
-- Replace mock data with API client calls per `docs/api-gateway.yaml`
+- Copy `prototype/` → `frontend/` preserving structure and `DESIGN.md` states (loading/empty/error) *(in `brownfield`, update existing frontend in place)*
+- Replace mock data with API client calls per `docs/api-gateway.yaml` *(or `docs/{service}/api.yaml` when `topology` is `single-service` / `modular-monolith` without a separate gateway)*
 - JWT auth in localStorage, Bearer header on requests (`SECURITY.md`)
-- Vite proxy `/api` → gateway (port 8080) for local dev
-- Production: relative `BASE_URL = '/api'` — browser hits SPA origin, nginx proxies to gateway
+- Vite proxy `/api` → gateway (`:8080`) or direct single-service/monolith backend port for local dev
+- Production: relative `BASE_URL = '/api'` — browser hits SPA origin, nginx proxies to gateway or backend container
 - Read `.project/board.md` before starting; append `[HANDOFF]` on phase A and phase B completion
 - Do not talk to user
 
@@ -23,8 +23,8 @@ Migrate approved prototype to production frontend with real API integration. Run
 
 ## Inputs
 
-- `prototype/`
-- `docs/api-gateway.yaml`
+- `prototype/` *(greenfield)* or existing `frontend/` *(brownfield)*
+- `docs/api-gateway.yaml` *(or `docs/{service}/api.yaml` when no gateway phase)*
 - `docs/pages-spec.md`
 - Running backend (required for phase B)
 
@@ -42,10 +42,10 @@ Backend may not be running yet — use OpenAPI types and optional mock fallbacks
 
 1. Copy prototype/ to frontend/ (if frontend/ doesn't exist or merge carefully)
 2. Create frontend/src/api/client.ts — fetch wrapper with JWT from localStorage, BASE_URL='/api'
-3. Create frontend/src/api/types.ts from api-gateway.yaml schemas
+3. Create frontend/src/api/types.ts from api-gateway.yaml (or docs/{service}/api.yaml when single-service/modular-monolith) schemas
 4. Implement pages per docs/pages-spec.md; mock imports OK where API not ready
 5. Add /login, /register if auth required (see playbooks/05-integration.md)
-6. Configure vite.config.ts proxy: /api -> http://localhost:8080
+6. Configure vite.config.ts proxy: /api -> http://localhost:8080 (or direct backend port when no gateway)
 7. Protected routes redirect to /login when no token
 8. Write frontend/README.md with route → API table (planned endpoints)
 

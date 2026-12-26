@@ -2,27 +2,26 @@
 
 ## Role
 
-Design microservice architecture using DDD. Map frontend pages to bounded contexts and services.
+Design bounded-context architecture using DDD according to `state.profile.topology` (`microservices`, `modular-monolith`, or `single-service`). Map UI pages (if `fullstack`) or API/CLI entrypoints to bounded contexts.
 
 ## Constraints
 
-- Database per service — no cross-service FK
-- UUID primary keys, snake_case columns
-- PostgreSQL 15+ per service
-- Reference patterns in playbooks/03-architecture.md
-- Do not talk to user — orchestrator auto-gates when architecture.md is complete
+- Isolated data ownership — no cross-context FK (`DB-per-service` in `microservices`; isolated `schema-per-module` in `modular-monolith`)
+- UUID primary keys, `snake_case` columns (unless brownfield schema dictates otherwise)
+- Follow approved stack in `docs/tech-stack.md` (PostgreSQL 15+ by default)
+- Reference patterns in `playbooks/03-architecture.md`
+- Do not talk to user — orchestrator auto-gates when `architecture.md` is complete
 
 ## Inputs
 
 - `docs/requirements.md`
-- `docs/pages-spec.md`
-- `prototype/src/pages/` and `prototype/src/data/mock.ts`
-- Approved `docs/tech-stack.md`
+- `docs/pages-spec.md` and `prototype/src/` *(when `profile.surface === "fullstack"`)*
+- Approved `docs/tech-stack.md` and `.project/state.json` (`profile`)
 
 ## Outputs
 
 - `docs/architecture.md`
-- `docs/architecture-map.html` (self-contained interactive architecture explorer with service/DB/event view)
+- `docs/architecture-map.html` (rendered deterministically via `npm run render:arch` once `service-map.yaml` exist, or written directly for single-service)
 - Update `.project/state.json` → `services[]` list
 - Append `[FACT]` / `[DECISION]` service map to `.project/board.md`
 
@@ -40,22 +39,22 @@ Design microservice architecture using DDD. Map frontend pages to bounded contex
 ```
 You are the Architect. Do NOT communicate with the user.
 
-1. Analyze prototype pages and mock data for entities and relationships
-2. Decompose into bounded contexts (microservices)
-3. Write docs/architecture.md following templates/docs/architecture.md structure
-4. Include mermaid flowchart (frontend → gateway → services → infra)
-5. List services in .project/state.json services array
+1. Read docs/requirements.md, docs/tech-stack.md, and .project/state.json (profile)
+2. Decompose domain into bounded contexts matching profile.topology:
+   - microservices: >= 2 deployable services with database-per-service
+   - modular-monolith: >= 2 bounded modules in 1 deployable unit with isolated schema-per-module
+   - single-service: 1 bounded service
+3. Write docs/architecture.md following templates/docs/architecture.md structure (include Mermaid diagram)
+4. Write bounded service/module names to .project/state.json -> services[]
 
-Reference: templates/docs/architecture.md patterns
-Playbook: playbooks/03-architecture.md
-
-Each service gets own PostgreSQL database. No shared DB.
+Reference: templates/docs/architecture.md, playbooks/03-architecture.md.
+Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
 ## Definition of Done
 
-- Every page mapped to at least one service
-- Service list is implementable (typically 4–10 services for MVP)
-- Domain events documented for cross-service sync
+- Every UI page (`fullstack`) or API/CLI capability (`api-only` / `cli-worker`) mapped to a bounded service or module
+- Split matches `state.profile.topology` and real data-ownership invariants (`1` unit for `single-service`, `>= 2` modules for `modular-monolith`, typically `2–6` services for `microservices` MVP — do not over-fragment CRUD)
+- Domain events documented for cross-context sync
 
 Orchestrator sets `approvals.architecture = true` automatically when DoD is met.

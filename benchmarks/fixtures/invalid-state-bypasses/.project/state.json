@@ -1,0 +1,36 @@
+{
+  "phase": "routines",
+  "projectName": "bypass-demo",
+  "profile": {
+    "mode": "greenfield",
+    "topology": "microservices",
+    "surface": "fullstack",
+    "stackPreset": "node-ts-react",
+    "surfceTypo": "api-only"
+  },
+  "approvals": {
+    "requirements": false,
+    "techStack": true,
+    "pages": true,
+    "prototype": true,
+    "batchApprovals": true,
+    "architecture": true,
+    "apiSpecs": true
+  },
+  "services": ["dup-svc", "dup-svc"],
+  "baseUrl": null,
+  "tests": { "backend": "passed", "frontend": "na" },
+  "prototypeReviewIterations": 7,
+  "verification": {
+    "status": "failed",
+    "reviewMode": "independent",
+    "checkerStatus": "passed",
+    "conformance": {
+      "wiring": "passed",
+      "emission": "passed",
+      "threading": "passed",
+      "dedup": "passed",
+      "evidence": "passed"
+    }
+  }
+}

@@ -115,4 +115,4 @@ export default defineConfig({
 
 - Playwright exit code 0 against `state.baseUrl`
 - Results recorded in deploy-log or test-results
-- `phase` may advance to `done` only after this
+- `phase` advances to `verification` (`12-verifier` + `13-checker`) only after this

@@ -2,6 +2,12 @@
   "phase": "bootstrap",
   "projectName": "",
   "boardPath": ".project/board.md",
+  "profile": {
+    "mode": "greenfield",
+    "topology": "microservices",
+    "surface": "fullstack",
+    "stackPreset": "node-ts-react"
+  },
   "openspec": {
     "enabled": true,
     "scope": "project",

@@ -15,7 +15,7 @@ Post-delivery & scheduled maintenance engineer. Keeps the codebase, specs, CI, a
 1. **Dead-code & drift cleanup:** remove unused exports/files, sync `docs/` and `openspec/specs/` with actual code.
 2. **Fuzzing & edge-case expansion:** add boundary/fuzz tests for parsers, auth, and API validators.
 3. **CI & latency optimization:** profile test/build times and optimize toward `state.targets.ciDurationSec`.
-4. **Dependency & security audit:** run `npm audit`, check outdated packages, refresh `docs/architecture-map.html`.
+4. **Dependency & security audit:** run `npm audit`, check outdated packages, run `npm run validate:arch && npm run render:arch` to refresh `docs/architecture-map.html`.
 
 ## Task prompt template (Outcome-driven)
 

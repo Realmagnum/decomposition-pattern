@@ -5,35 +5,35 @@
 
 ## Architecture
 
-1. Task → Architect: analyze prototype pages + mock data
-2. Write `docs/architecture.md`:
+1. Task → Architect: analyze requirements + prototype pages/mock data (if `fullstack`) or API/CLI capabilities (`api-only` / `cli-worker`)
+2. Write `docs/architecture.md` matching `state.profile.topology` (`microservices`, `modular-monolith`, or `single-service`):
    - DDD bounded contexts
-   - Mermaid service diagram
-   - Service table with DB names, aggregates, pages
+   - Mermaid service/module diagram
+   - Unit table with isolated DB/schema names, aggregates, and mapped pages/entrypoints
    - Domain events
-3. Update `.project/state.json` → `services[]` and generate `docs/architecture-map.html` (interactive explorer)
+3. Update `.project/state.json` → `services[]`
 4. **Auto-gate:** `13-checker` audits against `PRODUCT.md` / `SECURITY.md`, then orchestrator sets `approvals.architecture = true`
 
-## Per-service docs (parallel)
+## Per-service / per-module docs (parallel)
 
-For each service in `services[]` (max 4 parallel Tasks):
+For each unit in `services[]` (max 4 parallel Tasks):
 
-1. Task → API Designer: `docs/{service}/api.yaml` + `db.md`
-2. Cover all frontend actions for that bounded context
+1. Task → API Designer: `docs/{unit}/api.yaml` (if HTTP) + `db.md` + `service-map.yaml` (when `services.length >= 2`, or under `modules/{unit}/service-map.yaml` for modular monoliths)
+2. Cover all actions, domain events (`dedup_key`), and `edge_cases[]` test paths for that bounded context
+3. When `services.length >= 2`, run `npm run validate:arch:design && npm run render:arch` (generates `docs/architecture-map.html`)
 
-## Gateway
+## Gateway *(when `topology === "microservices"` or BFF needed)*
 
 1. Task → API Designer: merge into `docs/api-gateway.yaml`
 2. Single `/api/*` entry, JWT security scheme
-3. **Auto-gate:** orchestrator sets `approvals.apiSpecs = true` when all specs exist
+3. **Auto-gate:** orchestrator sets `approvals.apiSpecs = true` when all required specs exist
 
-## DB conventions
+## Data isolation conventions
 
-- PostgreSQL 15+ per service
-- UUID primary keys
-- `snake_case` tables and columns
-- `created_at`, `updated_at` on all tables
-- Cross-service refs: UUID without FK
+- `microservices`: separate DB per service (`type: postgres`, PostgreSQL 15+ by default)
+- `modular-monolith`: single DB instance with isolated schema per module (`type: postgres-schema`) — no cross-module table joins or FKs
+- UUID primary keys, `snake_case` tables and columns, `created_at`/`updated_at` audit columns (unless brownfield schema dictates otherwise)
+- Cross-context refs: UUID without FK
 
 ## Типичный mapping (веб-приложение на MSA)
 

@@ -1,0 +1,12 @@
+service:
+  name: bad-alpha
+  owned_aggregates: [Alpha]
+dependencies:
+  sync:
+    - { name: "bad-beta" }
+  storage:
+    - { database: "wrong_key_db" }
+events:
+  published:
+    - { event: "wrong.key.v1" }
+  consumed: []

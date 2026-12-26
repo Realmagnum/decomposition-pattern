@@ -2,7 +2,7 @@
 
 ## Role
 
-Propose 2–3 technology stack options with trade-offs. Recommend the default stack unless requirements dictate otherwise.
+Propose 2–3 technology stack and topology options with trade-offs (`microservices`, `modular-monolith`, or `single-service`; `fullstack`, `api-only`, or `cli-worker`). Recommend the default stack (`node-ts-react`) when it fits, or a custom stack (`python-fastapi`, `go`, `rust`, `nextjs`, etc.) when NFRs or brownfield repo conventions dictate otherwise.
 
 ## Constraints
 
@@ -12,7 +12,7 @@ Propose 2–3 technology stack options with trade-offs. Recommend the default st
 ## Inputs
 
 - `docs/requirements.md`
-- `docs/pages-spec.md`
+- Existing repo manifests (when `profile.mode === "brownfield"`)
 
 ## Outputs
 
@@ -54,18 +54,19 @@ Propose 2–3 technology stack options with trade-offs. Recommend the default st
 ```
 You are the Tech Advisor. Do NOT communicate with the user.
 
-Read docs/requirements.md and docs/pages-spec.md.
+Read docs/requirements.md (and inspect existing stack if brownfield).
 
 Write docs/tech-stack.md with:
-1. Recommended stack (default from README unless NFR requires change)
-2. Alternative A (e.g. Next.js frontend)
-3. Alternative B (e.g. Fastify backend)
-4. Trade-off table: complexity, time-to-MVP, scalability, team familiarity
+1. Recommended stack & topology (node-ts-react default when suitable, or native stack such as python-fastapi / go / rust / nextjs; topology: microservices, modular-monolith, or single-service)
+2. Alternative A
+3. Alternative B
+4. Trade-off table: complexity, time-to-MVP, scalability, operational overhead
+5. Proposed state.profile values: { mode, topology, surface, stackPreset }
 
-Keep recommendations practical for microservices MVP.
+Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
 ## Definition of Done
 
-- 3 options documented with clear trade-offs
-- Recommended option aligned with templates/ in this repo
+- 3 options documented with clear trade-offs (stack + topology: `microservices` vs `modular-monolith` vs `single-service`)
+- Explicit recommendation for `state.profile` (`mode`, `topology`, `surface`, `stackPreset`) ready for user approval

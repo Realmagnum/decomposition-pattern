@@ -5,17 +5,18 @@
 
 ## 1. Independent Verification (`12-verifier`, fresh context)
 
-Run after `tests.frontend === "passed"` (or standalone via `/verify-product`):
+Run after `tests.frontend === "passed"` (or after `deploy` / `backend_tests` when `surface !== "fullstack"`, or standalone via `/verify-product`):
 
 1. **Deterministic & OpenSpec validation:**
    ```bash
+   npm run validate:state
    npm run validate:arch
    npm run openspec:validate
    ```
 2. **5 Conformance Passes:** Wiring, Emission, Threading, Dedup, Evidence (`Requirement → file:line → Test`).
-3. **Contract & Edge-Case Verification:** check 401/403 auth, 404 handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states.
-4. **Measurable Optimization Loop (max 3 iterations):**
-   - Measure `pageLoadMs` (< `state.targets.pageLoadMs`, default `500`), `apiP95Ms` (< `200`), `consoleErrors` (`0`).
+3. **Contract & Edge-Case Verification:** check 401/403 auth, 404 handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states (when `surface === "fullstack"`).
+4. **Measurable Optimization Loop (max 3 iterations, skipping `null` targets):**
+   - Measure `pageLoadMs` (< `state.targets.pageLoadMs`, `fullstack`), `apiP95Ms` (< `200`, HTTP surfaces), `consoleErrors` (`0`, `fullstack`).
    - Fix root causes and **problem classes** (add regression tests), not one-off symptoms.
    - If still failing after 3 iterations, escalate using `build-product/references/handoff.md`.
 5. Record `verification.reviewMode` (`"independent"` in fresh subagent, `"self-only"` in `inline-role`), `verification.conformance`, and append `[VERIFY]` to `.project/board.md`.

@@ -7,7 +7,7 @@
  *   npm run setup -- --detect --clean
  *   npm run setup -- --tool claude --scope project --language Russian
  */
-import { existsSync, rmSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
+import { existsSync, rmSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
@@ -48,6 +48,12 @@ function parseArgs(argv) {
     else if (a === '--skip-openspec') args.skipOpenspec = true;
     else if (a === '--list') args.list = true;
     else if (a === '--help' || a === '-h') args.help = true;
+  }
+  if (args.scope === 'p') args.scope = 'project';
+  else if (args.scope === 'g') args.scope = 'global';
+  if (args.scope !== 'project' && args.scope !== 'global') {
+    console.error(`Invalid --scope "${args.scope}" (expected "project" or "global")`);
+    process.exit(1);
   }
   return args;
 }
@@ -156,32 +162,32 @@ function removeGeneratedSkillsAt(skillsDir) {
   return removed;
 }
 
-function cleanOtherPlatforms(registry, activeTool) {
-  const activeRoot = platformRootDir(activeTool.skillsDir);
-  let removed = 0;
-
-  if (activeTool.skillsDir !== '.agents/skills') {
-    removed += removeGeneratedSkillsAt('.agents/skills');
+function pruneEmptyDir(relDir) {
+  if (!relDir || relDir === '.' || PROTECTED_DIRS.has(relDir)) return;
+  const full = join(root, relDir);
+  if (!existsSync(full)) return;
+  try {
+    if (readdirSync(full).length === 0) {
+      rmSync(full, { recursive: true, force: true });
+      console.log(`  pruned empty ${relDir}/`);
+    }
+  } catch {
+    // ignore non-empty or locked dirs
   }
+}
+
+function cleanOtherPlatforms(registry, activeTool) {
+  let removed = 0;
+  const checkedSkillDirs = new Set();
 
   for (const tool of registry.tools) {
-    if (tool.id === activeTool.id) continue;
+    if (tool.skillsDir === activeTool.skillsDir) continue;
+    if (checkedSkillDirs.has(tool.skillsDir)) continue;
+    checkedSkillDirs.add(tool.skillsDir);
 
-    if (tool.skillsDir.startsWith('.github/')) {
-      if (!activeTool.skillsDir.startsWith('.github/')) {
-        removed += removeGeneratedSkillsAt(tool.skillsDir);
-      }
-      continue;
-    }
-
-    const dir = platformRootDir(tool.skillsDir);
-    if (PROTECTED_DIRS.has(dir)) continue;
-    if (dir === activeRoot) continue;
-    const full = join(root, dir);
-    if (!existsSync(full)) continue;
-    rmSync(full, { recursive: true, force: true });
-    console.log(`  removed ${dir}/`);
-    removed++;
+    removed += removeGeneratedSkillsAt(tool.skillsDir);
+    pruneEmptyDir(tool.skillsDir);
+    pruneEmptyDir(platformRootDir(tool.skillsDir));
   }
   return removed;
 }
@@ -292,7 +298,7 @@ async function main() {
     runOpenspecInit(tool.id, { scope: args.scope, language: args.language });
   }
 
-  console.log('Generating build-product & verify-product skills…');
+  console.log('Generating build-product, investigate-feature & verify-product skills…');
   generatePlatformSkills(root, [tool.id]);
 
   writeRuntimeJson(tool, wasDetected, args.scope);
@@ -300,8 +306,9 @@ async function main() {
   console.log(`
 Done. Next steps:
   1. Open this folder in ${tool.name}
-  2. Invoke: /build-product <описание продукта>
-  3. Independent verification: /verify-product
+  2. Build new product: /build-product <описание продукта>
+  3. Investigate feature (read-only): /investigate-feature <описание фичи>
+  4. Independent verification: /verify-product
 `);
 }
 

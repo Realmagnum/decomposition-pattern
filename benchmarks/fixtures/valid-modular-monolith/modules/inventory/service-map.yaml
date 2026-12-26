@@ -1,0 +1,22 @@
+service:
+  name: inventory
+  domain: warehouse
+  language: python
+  owned_aggregates:
+    - StockReservation
+dependencies:
+  sync: []
+  storage:
+    - type: postgres-schema
+      name: schema_inventory
+      owned_by: inventory
+events:
+  published: []
+  consumed:
+    - topic: invoice.paid.v1
+      dedup_key: event_id
+      on_duplicate: ignore
+edge_cases:
+  - id: EC-PY-02
+    description: Replayed invoice.paid.v1 does not double-decrement stock
+    test: tests/test_inventory.py::test_replay_invoice_paid

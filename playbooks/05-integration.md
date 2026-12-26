@@ -3,18 +3,18 @@
 **Agent:** 10-frontend-engineer  
 **Output:** `frontend/`
 
-## Scaffold (phase A — parallel with backend)
+## Scaffold (phase A — parallel with backend, `fullstack` only)
 
-Run **after gateway**, in parallel with backend implementation:
+Run **after `gateway`** (or after `api_design` when `topology` is `single-service` / `modular-monolith` without gateway), in parallel with backend implementation:
 
-1. Copy `prototype/` → `frontend/`
+1. Copy `prototype/` → `frontend/` *(or update existing `frontend/` in `brownfield`)*
 2. Add API layer:
    - `src/api/client.ts` — fetch + JWT header, **`BASE_URL = '/api'`** (relative)
-   - `src/api/types.ts` — from api-gateway.yaml
+   - `src/api/types.ts` — from `docs/api-gateway.yaml` (or `docs/{service}/api.yaml` when no gateway)
    - Per-page: structure for API calls; mock data OK until backend is up
 3. Auth pages: `/login`, `/register` if required
 4. Protected routes: redirect to `/login` without token
-5. Vite proxy in `vite.config.ts` (local dev only):
+5. Vite proxy in `vite.config.ts` (local dev — point to `:8080` gateway or direct backend port):
 
 ```ts
 server: {
@@ -34,7 +34,7 @@ server: {
 
 - Use **relative** `/api` — browser requests `{baseUrl}/api/*` (e.g. `http://host:8880/api/auth/me`)
 - Do **not** set `VITE_API_URL=http://host:8080` unless cross-origin is explicitly required
-- Nginx in frontend container proxies `/api/` → `api-gateway:8080` (see `templates/frontend/nginx.conf`)
+- Nginx in frontend container proxies `/api/` → `api-gateway:8080` (or directly to the single backend/monolith container when no gateway; see `templates/frontend/nginx.conf`)
 
 ## Route → API table (document in frontend/README.md)
 

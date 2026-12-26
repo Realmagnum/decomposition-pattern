@@ -17,6 +17,7 @@ events:
   published:
     - topic: notification.audit.v1
       write_path: outbox
+      external: true
   consumed:
     - topic: order.created.v1
       dedup_key: event_id
@@ -25,9 +26,4 @@ edge_cases:
   - id: EC-002
     description: Duplicate order.created.v1 event is ignored
     test: tests/notify.test.ts
-exceptions:
-  - rule: DET-005
-    scope: { topic: "notification.audit.v1" }
-    reason: "External audit stream"
-    approved_by: "@Realmagnum"
-    expires: "2030-12-31"
+exceptions: []
