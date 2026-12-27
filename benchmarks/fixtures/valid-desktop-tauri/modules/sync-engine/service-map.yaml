@@ -1,0 +1,22 @@
+service:
+  name: sync-engine
+  domain: background-sync
+  language: rust
+  owned_aggregates:
+    - SyncCheckpoint
+dependencies:
+  sync: []
+  storage:
+    - type: sqlite
+      name: local_sync_state
+      owned_by: sync-engine
+events:
+  published: []
+  consumed:
+    - topic: vault.entry.saved.v1
+      dedup_key: event_id
+      on_duplicate: ignore
+edge_cases:
+  - id: EC-DESK-02
+    description: Duplicate OS file-watcher / IPC save event does not enqueue duplicate sync
+    test: src-tauri/tests/sync_dedup.rs::deduplicates_saved_event

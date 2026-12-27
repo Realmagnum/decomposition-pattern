@@ -36,7 +36,7 @@
       "properties": {
         "mode": { "type": "string", "enum": ["greenfield", "brownfield"] },
         "topology": { "type": "string", "enum": ["microservices", "modular-monolith", "single-service"] },
-        "surface": { "type": "string", "enum": ["fullstack", "api-only", "cli-worker"] },
+        "surface": { "type": "string", "enum": ["fullstack", "desktop", "api-only", "cli-worker"] },
         "stackPreset": { "type": "string", "minLength": 1 }
       }
     },

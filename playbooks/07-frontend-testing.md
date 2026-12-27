@@ -1,14 +1,15 @@
 # Playbook 07: Frontend Testing
 
 **Agent:** 11-frontend-test-engineer  
-**Prerequisite:** `state.baseUrl` set, stack running, DevOps API smoke passed
+**Prerequisite:** `state.baseUrl` set & API smoke passed (`fullstack`), or desktop bundle cold-start smoke passed (`desktop`)
 
 ## Test stack
 
-| Layer | Tool |
-|-------|------|
-| Unit / component | Vitest + @testing-library/react |
-| E2E smoke | Playwright |
+| Surface | Unit / Component | Integration / E2E |
+|---------|------------------|-------------------|
+| `fullstack` (Web) | Vitest + @testing-library/react | Playwright against live `state.baseUrl` |
+| `desktop` (Tauri / Electron / Wails) | Vitest + @testing-library/react | Typed IPC bridge tests + Playwright `_electron` or `tauri-driver` (`baseUrl` not required) |
+| `desktop` (Flutter / Qt / Iced) | Native widget/view tests (`flutter test`, `cargo test`, `ctest`) | Native integration tests per `pages-spec.md` (`baseUrl` not required) |
 
 Templates: `templates/frontend/tests/`
 

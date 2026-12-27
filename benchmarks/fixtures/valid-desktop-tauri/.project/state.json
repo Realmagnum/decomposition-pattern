@@ -1,0 +1,34 @@
+{
+  "phase": "done",
+  "projectName": "offline-vault-desktop",
+  "profile": {
+    "mode": "greenfield",
+    "topology": "modular-monolith",
+    "surface": "desktop",
+    "stackPreset": "tauri-rust-react"
+  },
+  "approvals": {
+    "requirements": true,
+    "techStack": true,
+    "pages": true,
+    "prototype": true,
+    "batchApprovals": true,
+    "architecture": true,
+    "apiSpecs": true
+  },
+  "services": ["vault", "sync-engine"],
+  "baseUrl": null,
+  "tests": { "backend": "passed", "frontend": "passed" },
+  "verification": {
+    "status": "passed",
+    "reviewMode": "independent",
+    "checkerStatus": "passed",
+    "conformance": {
+      "wiring": "passed",
+      "emission": "passed",
+      "threading": "passed",
+      "dedup": "passed",
+      "evidence": "passed"
+    }
+  }
+}

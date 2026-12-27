@@ -49,7 +49,7 @@ function buildProductSkillBody(tool) {
   return `---
 name: build-product
 description: >-
-  Orchestrates adaptive product development (greenfield or brownfield; microservices, modular-monolith, or single-service; fullstack, api-only, or cli-worker).
+  Orchestrates adaptive product development (greenfield or brownfield; microservices, modular-monolith, or single-service; fullstack, desktop, api-only, or cli-worker).
   Platform: ${tool.name} (${tool.id}). Runs 15-agent ensemble via OpenSpec v2.
   Use when user invokes /build-product or asks to build or evolve a product.
 disable-model-invocation: true

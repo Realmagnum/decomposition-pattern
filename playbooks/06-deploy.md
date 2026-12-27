@@ -9,7 +9,7 @@
 - `.ssh/` key present if remote (never commit)
 - Pre-write check & rollback plan prepared per `build-product/references/agent-contract.md`
 
-## Production ports (`fullstack` & `api-only`; for `cli-worker`, verify container/CLI smoke without `baseUrl`)
+## Production ports (`fullstack` & `api-only`; for `desktop` & `cli-worker`, see Desktop / CLI section below)
 
 | Endpoint | Role |
 |----------|------|
@@ -124,3 +124,10 @@ cd frontend && npm run build
 ## Handoff to Frontend Test Engineer
 
 Set `state.baseUrl` only after **API smoke via baseUrl** passes (not 404 on `/api/*`).
+
+## Desktop Packaging & Cross-OS Matrix (`profile.surface === "desktop"`)
+
+1. Build native binary/bundle on the current host (`cargo tauri build --debug`, `npx electron-builder --dir`, `wails build`, `flutter build`, or `cmake --build`).
+2. Run a headless cold-start check (`<app-binary> --smoke-test` or `--version`, must exit `0`; `state.baseUrl` remains `null`).
+3. If `deploy.ci !== "none"`, write `.github/workflows/release-desktop.yml` building installers across `macos-latest`, `ubuntu-latest`, and `windows-latest` matching `deploy.desktop.targets`.
+4. Record artifact paths, OS matrix, and cold-start exit status in `docs/deploy-log.md`.

@@ -14,9 +14,9 @@ Independent, **fresh-context** verification engineer. Never shares the implement
 
 ## 5 Conformance Passes (over diff & codebase)
 
-1. **Wiring** — startup DI/init (`server.ts`, `app.ts`, `main.py`, `cmd/`, `docker-compose.yaml`) has no null/stubbed clients; ports match gateway/`nginx.conf` (when applicable).
+1. **Wiring** — startup DI/init (`server.ts`, `app.ts`, `main.py`, `src-tauri/src/lib.rs`, `cmd/`, `docker-compose.yaml`) has no null/stubbed clients or unregistered IPC commands; ports match gateway/`nginx.conf` (when HTTP).
 2. **Emission** — every event in `service-map.yaml` / `architecture.md` is emitted on *all* required branches (including retry/failure), not just happy path.
-3. **Threading** — every new/changed field is threaded end-to-end across active layers (`frontend → gateway → backend → DB/migrations → seed`) with a single canonical value dictionary (no `city-msk` vs `moscow` drift).
+3. **Threading** — every new/changed field is threaded end-to-end across active layers (`UI → HTTP gateway or IPC bridge → core/backend → DB/migrations → seed`) with a single canonical value dictionary (no `city-msk` vs `moscow` drift).
 4. **Dedup** — every consumer enforces its declared `dedup_key` atomically with or after side-effects, verified on replay and N-th attempt.
 5. **Evidence** — explicit table `Requirement/Invariant → file:line → Test covering conflicting case` (isolated tests of broken helpers do not count).
 

@@ -57,6 +57,7 @@ export function normalizeServiceMapsForRender(mapPaths) {
     const aggregates = Array.isArray(d.service.owned_aggregates)
       ? d.service.owned_aggregates.filter((a) => typeof a === 'string' && a.trim()).map((a) => a.trim())
       : [];
+    const transport = typeof d.api?.transport === 'string' && d.api.transport.trim() ? d.api.transport.trim().toLowerCase() : 'http';
     const endpoints = Array.isArray(d.api?.endpoints) ? d.api.endpoints.filter(isPlainObject) : [];
     const sync = (Array.isArray(d.dependencies?.sync) ? d.dependencies.sync : [])
       .map((x) =>
@@ -88,6 +89,7 @@ export function normalizeServiceMapsForRender(mapPaths) {
     list.push({
       name,
       domain: typeof d.service.domain === 'string' ? d.service.domain.trim() : '',
+      transport,
       aggregates,
       endpoints,
       sync,
@@ -101,10 +103,14 @@ export function normalizeServiceMapsForRender(mapPaths) {
 }
 
 export function renderArchitectureHtml(services) {
-  const hasHttpEndpoints = services.some((s) => Array.isArray(s.endpoints) && s.endpoints.length > 0);
+  const hasHttpEndpoints = services.some((s) => s.transport !== 'ipc' && Array.isArray(s.endpoints) && s.endpoints.length > 0);
+  const hasIpcEndpoints = services.some((s) => s.transport === 'ipc' && Array.isArray(s.endpoints) && s.endpoints.length > 0);
   const lines = ['flowchart LR'];
   if (hasHttpEndpoints) {
     lines.push('  GW["api-gateway / HTTP entry"]');
+  }
+  if (hasIpcEndpoints) {
+    lines.push('  IPC["Desktop UI / IPC Bridge"]');
   }
 
   // Collision-free indexed Mermaid node IDs (svc-a vs svc_a never collide)
@@ -150,7 +156,7 @@ export function renderArchitectureHtml(services) {
     const id = svcIds.get(s.name);
     lines.push(`  ${id}["${mermaidLabel(s.name)}"]`);
     if (Array.isArray(s.endpoints) && s.endpoints.length > 0) {
-      lines.push(`  GW --> ${id}`);
+      lines.push(s.transport === 'ipc' ? `  IPC -->|ipc| ${id}` : `  GW --> ${id}`);
     }
     for (const db of s.storage || []) {
       if (!db?.name) continue;

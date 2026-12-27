@@ -6,13 +6,13 @@
 ## Steps
 
 1. Orchestrator greets user, asks for initial product description (and detects `profile.mode = "brownfield"` if working inside an existing codebase)
-2. Orchestrator asks targeted questions from `build-product/references/question-bank.md` (batch in 2–3 messages max; include delivery surface: `fullstack`, `api-only`, or `cli-worker`)
+2. Orchestrator asks targeted questions from `build-product/references/question-bank.md` (batch in 2–3 messages max; include delivery surface: `fullstack`, `desktop`, `api-only`, or `cli-worker`)
 3. Task → System Analyst: write `requirements.md` (in `brownfield`, map existing modules/contracts first)
 4. Gate: user approves requirements
 5. Task → Tech Advisor: write `tech-stack.md` with 3 options (stack + topology: `microservices`, `modular-monolith`, or `single-service`)
 6. Gate: user picks stack & topology → Orchestrator locks `state.profile` (`mode`, `topology`, `surface`, `stackPreset`)
-7. *(Only when `profile.surface === "fullstack"`)* Task → System Analyst: write `pages-spec.md`
-8. *(Only when `profile.surface === "fullstack"`)* Gate: user approves page list
+7. *(When `profile.surface` is `"fullstack"` or `"desktop"`)* Task → System Analyst: write `pages-spec.md` (routes or desktop windows/dialogs)
+8. *(When `profile.surface` is `"fullstack"` or `"desktop"`)* Gate: user approves screen list
 
 ## OpenSpec
 

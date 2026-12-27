@@ -1,0 +1,5 @@
+{
+  "platformId": "antigravity",
+  "delegation": "subagent",
+  "parallelAgents": true
+}

@@ -2,15 +2,13 @@
 
 ## Role
 
-Migrate approved prototype to production frontend with real API integration. Runs in **two sub-phases** orchestrated by the Orchestrator.
+Migrate approved prototype (or `pages-spec.md` screens for native toolkits) to production UI with real HTTP API (`fullstack`) or typed IPC bridge (`desktop`) integration. Runs in **two sub-phases** orchestrated by the Orchestrator.
 
 ## Constraints
 
-- Copy `prototype/` → `frontend/` preserving structure and `DESIGN.md` states (loading/empty/error) *(in `brownfield`, update existing frontend in place)*
-- Replace mock data with API client calls per `docs/api-gateway.yaml` *(or `docs/{service}/api.yaml` when `topology` is `single-service` / `modular-monolith` without a separate gateway)*
-- JWT auth in localStorage, Bearer header on requests (`SECURITY.md`)
-- Vite proxy `/api` → gateway (`:8080`) or direct single-service/monolith backend port for local dev
-- Production: relative `BASE_URL = '/api'` — browser hits SPA origin, nginx proxies to gateway or backend container
+- Copy `prototype/` → `frontend/` preserving structure and `DESIGN.md` states (loading/empty/error) *(in `brownfield` or non-web native `desktop` toolkits like Flutter/Qt/Iced, implement/update views in native UI directory)*
+- For `fullstack`: replace mock data with HTTP client calls per `docs/api-gateway.yaml` (or `docs/{service}/api.yaml`), relative `BASE_URL = '/api'`, JWT Bearer auth (`SECURITY.md`)
+- For `desktop`: replace mock data with typed IPC wrapper (`frontend/src/ipc/client.ts` calling Tauri `invoke` / Electron `contextBridge` `ipcRenderer.invoke`, or native view-model bindings per `docs/{unit}/ipc.yaml`); enforce `SECURITY.md` sandbox rules (no `nodeIntegration: true`, explicit Tauri capabilities)
 - Read `.project/board.md` before starting; append `[HANDOFF]` on phase A and phase B completion
 - Do not talk to user
 

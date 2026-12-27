@@ -4,7 +4,7 @@
 
 ## 5 обязательных инвариантов
 
-1. **User-gates не пропускаются:** обязательны `requirements`, `techStack`, `batchApprovals`, а при `profile.surface === "fullstack"` и `profile.mode === "greenfield"` — также `pages` и `prototype`.
+1. **User-gates не пропускаются:** обязательны `requirements`, `techStack`, `batchApprovals`, а в `greenfield` также `pages` (для `fullstack` и `desktop`) и `prototype` (для `fullstack`).
 2. **Read-only аудит vs запись:** перед внешней записью (SSH-деплой, миграции, `git push`, `openspec archive`) фиксируйте цель, затронутые объекты, проверку и **откат** ([agent-contract.md](build-product/references/agent-contract.md)).
 3. **Доказательство командой:** не отмечайте тесты/проверки как `passed` без фактического вывода команды (exit 0).
 4. **Секреты не коммитятся:** `.ssh/`, `.env`, токены и ключи остаются вне Git.
@@ -14,7 +14,7 @@
 
 | Цель | Канонический маршрут | Skill |
 |------|---------------------|-------|
-| Собрать или развить продукт (адаптивный профиль: `fullstack` / `api-only` / `cli-worker`, `MSA` / `modular-monolith` / `single-service`) | [build-product/SKILL.core.md](build-product/SKILL.core.md) | `/build-product` |
+| Собрать или развить продукт (адаптивный профиль: `fullstack` / `desktop` / `api-only` / `cli-worker`, `MSA` / `modular-monolith` / `single-service`) | [build-product/SKILL.core.md](build-product/SKILL.core.md) | `/build-product` |
 | Исследовать фичу в существующем проекте (read-only, brownfield) | [playbooks/09-investigate-feature.md](playbooks/09-investigate-feature.md) | `/investigate-feature` |
 | Проверить код, контракты и SLO (5 Conformance Passes) | [.agents/12-verifier.md](.agents/12-verifier.md) + [.agents/13-checker.md](.agents/13-checker.md) | `/verify-product` |
 | Детерминированная проверка состояния и архитектуры (< 1 с) | `npm run validate:state` / `npm run validate:arch` / `npm run render:arch` | — |
@@ -32,12 +32,12 @@
 | 03 | [.agents/03-prototype-designer.md](.agents/03-prototype-designer.md) | Прототип UI | `prototype/` |
 | 04 | [.agents/04-prototype-reviewer.md](.agents/04-prototype-reviewer.md) | Правки прототипа | обновления `prototype/` |
 | 05 | [.agents/05-architect.md](.agents/05-architect.md) | DDD-архитектура (`MSA` / `modular-monolith` / `single-service`) | `docs/architecture.md`, `state.services[]` |
-| 06 | [.agents/06-api-designer.md](.agents/06-api-designer.md) | OpenAPI + БД + `service-map.yaml` | `docs/{unit}/api.yaml`, `db.md`, `service-map.yaml`, `docs/architecture-map.html` |
-| 07 | [.agents/07-backend-engineer.md](.agents/07-backend-engineer.md) | Сервисы / модули (дефолтный или кастомный стек) | `backend/{unit}/` или `modules/{unit}/` |
+| 06 | [.agents/06-api-designer.md](.agents/06-api-designer.md) | OpenAPI / IPC-контракты + БД + `service-map.yaml` | `docs/{unit}/api.yaml` или `ipc.yaml`, `db.md`, `service-map.yaml`, `docs/architecture-map.html` |
+| 07 | [.agents/07-backend-engineer.md](.agents/07-backend-engineer.md) | Сервисы / ядро модулей (дефолтный или кастомный стек) | `backend/{unit}/` или `modules/{unit}/` |
 | 08 | [.agents/08-backend-test-engineer.md](.agents/08-backend-test-engineer.md) | Backend / модульные тесты + `edge_cases[]` | `backend/*/tests/` или `tests/` |
-| 09 | [.agents/09-devops-engineer.md](.agents/09-devops-engineer.md) | Deploy + Rollback | `backend/docker-compose.yaml`, `docs/deploy-log.md` |
-| 10 | [.agents/10-frontend-engineer.md](.agents/10-frontend-engineer.md) | Frontend + API | `frontend/` |
-| 11 | [.agents/11-frontend-test-engineer.md](.agents/11-frontend-test-engineer.md) | Frontend-тесты | `frontend/tests/`, Playwright |
+| 09 | [.agents/09-devops-engineer.md](.agents/09-devops-engineer.md) | Deploy / Desktop Packaging + Rollback | `backend/docker-compose.yaml` или сборка бандлов, `docs/deploy-log.md` |
+| 10 | [.agents/10-frontend-engineer.md](.agents/10-frontend-engineer.md) | Frontend (Web API или Desktop IPC) | `frontend/` или нативный UI |
+| 11 | [.agents/11-frontend-test-engineer.md](.agents/11-frontend-test-engineer.md) | UI-тесты (Playwright E2E или UI + IPC) | `frontend/tests/` |
 | 12 | [.agents/12-verifier.md](.agents/12-verifier.md) | Independent Verifier (5 Conformance Passes) | `VERIFY` в `.project/board.md`, SLO-метрики |
 | 13 | [.agents/13-checker.md](.agents/13-checker.md) | Policy & Reasoning Checker | `CHECK` в `.project/board.md` |
 | 14 | [.agents/14-routines-engineer.md](.agents/14-routines-engineer.md) | Post-Delivery Routines | аудит дрейфа, фаззинг, CI |

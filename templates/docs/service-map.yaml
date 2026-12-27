@@ -13,6 +13,8 @@ service:
     - Manage Example lifecycle
 
 api:
+  # Set transport: ipc for Desktop GUI modules (Tauri / Electron / Wails / Qt / Flutter); omit or use http for REST APIs
+  transport: http
   public_prefix: /api/example
   endpoints:
     - name: CreateExample

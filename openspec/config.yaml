@@ -3,7 +3,7 @@ skillsScope: project
 
 context: |
   Framework: Decomposition Pattern v2.2 (Adaptive AI Product Ensemble).
-  Adaptive profile (.project/state.json -> profile): mode (greenfield | brownfield), topology (microservices | modular-monolith | single-service), surface (fullstack | api-only | cli-worker), stackPreset (node-ts-react default or custom approved stack).
+  Adaptive profile (.project/state.json -> profile): mode (greenfield | brownfield), topology (microservices | modular-monolith | single-service), surface (fullstack | desktop | api-only | cli-worker), stackPreset (node-ts-react default or custom approved stack).
   Architecture defaults: DDD bounded contexts, isolated data ownership (database-per-service in MSA or isolated schema-per-module in modular monolith), UUID primary keys, snake_case columns, and API Gateway (/api/*) when multi-service HTTP.
   Constitutional principles (when present in repo root or docs/): PRODUCT.md, DESIGN.md, SECURITY.md.
   Coordination board: .project/board.md (dense agent-to-agent ledger for decisions, facts, blockers, verification, and checker audits).

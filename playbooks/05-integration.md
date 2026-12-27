@@ -3,14 +3,14 @@
 **Agent:** 10-frontend-engineer  
 **Output:** `frontend/`
 
-## Scaffold (phase A — parallel with backend, `fullstack` only)
+## Scaffold (phase A — parallel with backend/core, `fullstack` & `desktop`)
 
-Run **after `gateway`** (or after `api_design` when `topology` is `single-service` / `modular-monolith` without gateway), in parallel with backend implementation:
+Run **after `gateway`** (or after `api_design` for `desktop`, `single-service`, or `modular-monolith` without gateway), in parallel with backend/core implementation:
 
-1. Copy `prototype/` → `frontend/` *(or update existing `frontend/` in `brownfield`)*
-2. Add API layer:
-   - `src/api/client.ts` — fetch + JWT header, **`BASE_URL = '/api'`** (relative)
-   - `src/api/types.ts` — from `docs/api-gateway.yaml` (or `docs/{service}/api.yaml` when no gateway)
+1. Copy `prototype/` → `frontend/` *(or scaffold native UI views for non-web `desktop` toolkits like Flutter/Qt/Iced, or update in-place for `brownfield`)*
+2. Add transport layer:
+   - **`fullstack` (HTTP):** `src/api/client.ts` — fetch + JWT header, **`BASE_URL = '/api'`** (relative); `src/api/types.ts` from `docs/api-gateway.yaml` (or `docs/{service}/api.yaml`)
+   - **`desktop` (IPC):** `src/ipc/client.ts` — typed wrapper over Tauri `invoke` / Electron `contextBridge` `ipcRenderer.invoke` (or native view-model bindings) matching `docs/{unit}/ipc.yaml`; mock fallback OK in phase A
    - Per-page: structure for API calls; mock data OK until backend is up
 3. Auth pages: `/login`, `/register` if required
 4. Protected routes: redirect to `/login` without token

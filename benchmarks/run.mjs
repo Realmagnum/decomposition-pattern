@@ -30,6 +30,13 @@ const archCases = [
     expectedRules: [],
   },
   {
+    name: 'arch:valid-desktop-tauri (rust modules/* + ipc.yaml + sqlite)',
+    fixture: 'valid-desktop-tauri',
+    extraArgs: [],
+    expectedExit: 0,
+    expectedRules: [],
+  },
+  {
     name: 'arch:invalid-cycle',
     fixture: 'invalid-cycle',
     extraArgs: ['--require-maps'],
@@ -77,6 +84,12 @@ const stateCases = [
   {
     name: 'state:valid-modular-monolith (brownfield + api-only + sequential subagent independent)',
     fixture: 'valid-modular-monolith',
+    expectedExit: 0,
+    expectedRules: [],
+  },
+  {
+    name: 'state:valid-desktop-tauri (greenfield + desktop + baseUrl=null + UI/IPC tests passed)',
+    fixture: 'valid-desktop-tauri',
     expectedExit: 0,
     expectedRules: [],
   },
@@ -142,6 +155,8 @@ for (const c of stateCases) {
 // Verify render-architecture-map: no orphan GW, [ext] sync & consumed event nodes, ID non-collision, and XSS escaping
 const monoMaps = normalizeServiceMapsForRender(findServiceMaps(join(__dirname, 'fixtures', 'valid-modular-monolith')));
 const renderedMono = renderArchitectureHtml(monoMaps);
+const desktopMaps = normalizeServiceMapsForRender(findServiceMaps(join(__dirname, 'fixtures', 'valid-desktop-tauri')));
+const renderedDesktop = renderArchitectureHtml(desktopMaps);
 const xssHtml = renderArchitectureHtml([
   {
     name: 'svc-a',
@@ -170,6 +185,9 @@ const renderOk =
   !renderedMono.includes('GW[') &&
   renderedMono.includes('stripe-api [ext]') &&
   renderedMono.includes('stripe.charge.succeeded.v1 [ext]') &&
+  !renderedDesktop.includes('GW[') &&
+  renderedDesktop.includes('IPC[&quot;Desktop UI / IPC Bridge&quot;]') &&
+  renderedDesktop.includes('--&gt;|ipc|') &&
   !xssHtml.includes('<script>alert(1)</script>') &&
   xssHtml.includes('svc_0[') &&
   xssHtml.includes('svc_1[') &&

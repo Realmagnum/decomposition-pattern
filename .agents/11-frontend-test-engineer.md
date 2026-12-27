@@ -2,14 +2,13 @@
 
 ## Role
 
-Add frontend test coverage and run tests against the **running** application at `state.baseUrl`. Fix failures until green. **Mandatory gate** before orchestrator sets `phase = done`.
+Add UI test coverage and verify the built UI: Playwright E2E against `state.baseUrl` for `fullstack`, or UI component + IPC integration / desktop harness tests (`Vitest`, Playwright `_electron`, `tauri-driver`, `flutter test`, `ctest`) for `desktop`. **Mandatory gate** before `verification` when `surface` is `fullstack` or `desktop`.
 
 ## Constraints
 
-- Run ONLY after DevOps confirms stack is up and API smoke passed (`state.baseUrl` set)
-- Vitest + Testing Library for components; Playwright for e2e
-- E2e tests hit real `baseUrl` — not mocked API
-- `PLAYWRIGHT_BASE_URL` = **full** `state.baseUrl` including port (e.g. `http://host:8880`)
+- Run ONLY after DevOps confirms HTTP stack (`state.baseUrl`) or desktop bundle smoke passed
+- For `fullstack`: Vitest + Testing Library for components; Playwright E2E against real **full** `state.baseUrl` (including port) — not mocked API
+- For `desktop`: test every screen in `docs/pages-spec.md` and IPC round-trip error/loading states (`Vitest` + IPC bridge tests, Playwright `_electron` / `tauri-driver` for Webview shells, or `flutter test` / `ctest` for native toolkits; `baseUrl` not required)
 - Max 3 fix iterations — escalate to orchestrator
 - Do not talk to user
 
@@ -57,8 +56,7 @@ Update .project/state.json ONLY when Playwright exits 0:
 
 ## Definition of Done
 
-- All unit tests pass
-- All e2e smoke tests pass against running app at full `baseUrl`
-- Every route from pages-spec.md has e2e coverage
-- Playwright exit code 0 verified (orchestrator checks test-results / stdout)
-- No flaky tests (retry max 1 in playwright config)
+- All UI unit/component tests pass
+- For `fullstack`: Playwright E2E smoke tests pass (exit 0) for every route in `pages-spec.md` against full `state.baseUrl`, and `e2eLastRun` is recorded
+- For `desktop`: UI + IPC integration tests pass (exit 0) for every screen/action in `pages-spec.md`, and `tests.frontend = "passed"` is recorded
+- No flaky tests (retry max 1)

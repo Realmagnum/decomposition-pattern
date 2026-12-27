@@ -136,9 +136,11 @@ export function validateState(opts = {}) {
   const topology = ['microservices', 'modular-monolith', 'single-service'].includes(state.profile?.topology)
     ? state.profile.topology
     : 'microservices';
-  const surface = ['fullstack', 'api-only', 'cli-worker'].includes(state.profile?.surface)
+  const surface = ['fullstack', 'desktop', 'api-only', 'cli-worker'].includes(state.profile?.surface)
     ? state.profile.surface
     : 'fullstack';
+  const hasUi = surface === 'fullstack' || surface === 'desktop';
+  const hasHttpOrigin = surface === 'fullstack' || surface === 'api-only';
   const units = Array.isArray(state.services)
     ? [...new Set(state.services.filter((s) => typeof s === 'string' && s.trim() && s.trim() !== 'api-gateway').map((s) => s.trim()))]
     : [];
@@ -153,13 +155,13 @@ export function validateState(opts = {}) {
   }
 
   // STATE-004: profile & anti-bypass rules
-  if (state.tests?.frontend === 'na' && surface === 'fullstack') {
-    add('STATE-004', relState, 'tests.frontend="na" is forbidden when profile.surface="fullstack"');
+  if (state.tests?.frontend === 'na' && hasUi) {
+    add('STATE-004', relState, `tests.frontend="na" is forbidden when profile.surface="${surface}"`);
   }
-  if (surface !== 'fullstack' && ['pages', 'prototype', 'prototype_review', 'frontend', 'frontend_tests'].includes(state.phase)) {
+  if (!hasUi && ['pages', 'prototype', 'prototype_review', 'frontend', 'frontend_tests'].includes(state.phase)) {
     add('STATE-004', relState, `UI phase "${state.phase}" does not apply when surface="${surface}"`);
   }
-  if ((surface === 'cli-worker' || topology === 'single-service') && state.phase === 'gateway') {
+  if ((surface === 'cli-worker' || surface === 'desktop' || topology === 'single-service') && state.phase === 'gateway') {
     add('STATE-004', relState, `Phase "gateway" does not apply when surface="${surface}" or topology="${topology}"`);
   }
   if (phaseIdx >= PHASES.indexOf('api_design')) {
@@ -176,7 +178,10 @@ export function validateState(opts = {}) {
   }
   if (phaseIdx >= PHASES.indexOf('architecture') && isPlainObject(state.approvals)) {
     const gates = ['requirements', 'techStack', 'batchApprovals'];
-    if (surface === 'fullstack' && mode === 'greenfield') gates.push('pages', 'prototype');
+    if (mode === 'greenfield') {
+      if (surface === 'fullstack') gates.push('pages', 'prototype');
+      else if (surface === 'desktop') gates.push('pages');
+    }
     for (const g of gates) {
       if (state.approvals[g] !== true) add('STATE-002', relState, `Gate approvals.${g}=true required before "${state.phase}"`);
     }
@@ -189,7 +194,7 @@ export function validateState(opts = {}) {
   if (phaseIdx >= PHASES.indexOf('frontend') && state.tests?.backend !== 'passed') {
     add('STATE-002', relState, `tests.backend="passed" required before "${state.phase}"`);
   }
-  if (phaseIdx >= PHASES.indexOf('frontend_tests') && surface !== 'cli-worker' && (!state.baseUrl || typeof state.baseUrl !== 'string')) {
+  if (phaseIdx >= PHASES.indexOf('frontend_tests') && hasHttpOrigin && (!state.baseUrl || typeof state.baseUrl !== 'string')) {
     add('STATE-002', relState, `baseUrl must be set after deploy at phase "${state.phase}"`);
   }
   if (phaseIdx >= PHASES.indexOf('verification')) {
@@ -197,6 +202,10 @@ export function validateState(opts = {}) {
       if (state.tests?.frontend !== 'passed') add('STATE-002', relState, `tests.frontend="passed" required at "${state.phase}"`);
       if (state.e2eLastRun?.status !== 'passed' || state.e2eLastRun?.baseUrl !== state.baseUrl) {
         add('STATE-002', relState, `e2eLastRun must pass against state.baseUrl at "${state.phase}"`);
+      }
+    } else if (surface === 'desktop') {
+      if (state.tests?.frontend !== 'passed') {
+        add('STATE-002', relState, `tests.frontend="passed" (UI/IPC tests) required at "${state.phase}" when surface="desktop"`);
       }
     } else if (state.tests?.frontend !== 'na') {
       add('STATE-002', relState, `tests.frontend="na" required at "${state.phase}" when surface="${surface}"`);

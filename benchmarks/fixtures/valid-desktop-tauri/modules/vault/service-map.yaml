@@ -1,0 +1,26 @@
+service:
+  name: vault
+  domain: crypto-storage
+  language: rust
+  owned_aggregates:
+    - EncryptedEntry
+api:
+  transport: ipc
+  endpoints:
+    - name: SaveSecret
+      contract: docs/vault/ipc.yaml
+dependencies:
+  sync: []
+  storage:
+    - type: sqlite
+      name: local_vault_db
+      owned_by: vault
+events:
+  published:
+    - topic: vault.entry.saved.v1
+      write_path: sqlite-outbox
+  consumed: []
+edge_cases:
+  - id: EC-DESK-01
+    description: Reject IPC path traversal outside app data directory
+    test: src-tauri/tests/vault_ipc.rs::rejects_path_traversal

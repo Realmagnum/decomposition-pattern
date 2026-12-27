@@ -6,10 +6,11 @@ Deploy and start the application locally or on remote server via SSH according t
 
 ## Constraints
 
-- Read deploy config from `.project/deploy.json` and surface from `.project/state.json`
-- SSH keys from `.ssh/` — never commit
+- Read deploy/packaging config from `.project/deploy.json` and surface from `.project/state.json`
+- SSH keys and code-signing certificates from `.ssh/` / env — never commit
 - For `fullstack`: `baseUrl` = frontend SPA origin (include port if non-80); smoke **must** hit `$baseUrl/api/*` (expect 401 without token, **not** 404)
 - For `api-only`: `baseUrl` = API / gateway origin; smoke **must** hit `$baseUrl/health` (200) and `$baseUrl/api/*` (401/200, **not** 404/5xx)
+- For `desktop`: build native desktop binary/bundle for the host OS (`cargo tauri build --debug` / `electron-builder --dir` / `wails build` / `flutter build`), run headless cold-start `--smoke-test` (`exit 0`, `baseUrl` remains `null`), and generate cross-OS GitHub Actions build matrix (`macos-latest`, `ubuntu-latest`, `windows-latest`) when CI is enabled in `deploy.json`
 - For `cli-worker`: verify container/process startup or CLI `--help` / dry-run exit 0 (`baseUrl` remains `null`)
 - Do not mark deploy complete if smoke fails
 - For remote: copy `templates/scripts/deploy-remote.sh` → project `scripts/deploy-remote.sh` (not framework root)
@@ -36,13 +37,14 @@ Deploy and start the application locally or on remote server via SSH according t
 ```
 You are the DevOps Engineer. Do NOT communicate with the user.
 
-Deploy target: {local|remote} from .project/deploy.json; surface: {fullstack|api-only|cli-worker} from .project/state.json.
+Deploy target: {local|remote} from .project/deploy.json; surface: {fullstack|desktop|api-only|cli-worker} from .project/state.json.
 
 Local:
-1. Start backend / compose stack (`cd backend && docker compose up -d --build` or native service runner)
+1. If surface in ("fullstack", "api-only"): start backend / compose stack (`cd backend && docker compose up -d --build` or native runner)
 2. If surface === "fullstack": start frontend (`cd frontend && npm install && npm run dev` or nginx container) and set baseUrl to SPA origin (e.g. http://localhost:5173)
 3. If surface === "api-only": set baseUrl to gateway/API origin (e.g. http://localhost:8080)
-4. If surface === "cli-worker": run CLI `--help` / dry-run or worker health check (leave baseUrl = null)
+4. If surface === "desktop": build native desktop bundle for current OS, run headless cold-start `--smoke-test` (must exit 0; leave baseUrl = null), and write cross-OS packaging workflow (.github/workflows/release-desktop.yml for macos/linux/windows) if deploy.ci !== "none"
+5. If surface === "cli-worker": run CLI `--help` / dry-run or worker health check (leave baseUrl = null)
 
 Remote:
 1. Record pre-deploy check & rollback plan in docs/deploy-log.md (build-product/references/agent-contract.md)
@@ -61,6 +63,6 @@ Playbook: playbooks/06-deploy.md. Return <= 15-line summary per platforms/delega
 
 ## Definition of Done
 
-- All deployed services/workers healthy (200 on `/health` for HTTP, or exit 0 smoke for `cli-worker`)
+- All deployed services/workers healthy (200 on `/health` for HTTP, or `exit 0` cold-start `--smoke-test` for `desktop` / `cli-worker`)
 - For `fullstack` and `api-only`: `state.baseUrl` set and API smoke via `$baseUrl/api/*` returns 401/200, never 404/5xx
-- `docs/deploy-log.md` documents `baseUrl` (or CLI command), rollback plan, and smoke results
+- `docs/deploy-log.md` documents `baseUrl` (or desktop bundle path + OS matrix / CLI command), rollback plan, and smoke results

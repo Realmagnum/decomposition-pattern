@@ -1,0 +1,3 @@
+openipc: 1.0.0
+commands:
+  save_secret: { args: [key, ciphertext], returns: { id: uuid } }

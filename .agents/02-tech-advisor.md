@@ -2,7 +2,7 @@
 
 ## Role
 
-Propose 2–3 technology stack and topology options with trade-offs (`microservices`, `modular-monolith`, or `single-service`; `fullstack`, `api-only`, or `cli-worker`). Recommend the default stack (`node-ts-react`) when it fits, or a custom stack (`python-fastapi`, `go`, `rust`, `nextjs`, etc.) when NFRs or brownfield repo conventions dictate otherwise.
+Propose 2–3 technology stack and topology options with trade-offs (`microservices`, `modular-monolith`, or `single-service`; `fullstack`, `desktop`, `api-only`, or `cli-worker`). Recommend the default stack (`node-ts-react`) when it fits web MVP, or a native/desktop stack (`tauri-rust-react`, `electron-ts`, `wails-go`, `flutter`, `qt-cpp`, `python-fastapi`, `go`, `rust`) when desktop/OS/NFR constraints dictate otherwise.
 
 ## Constraints
 

@@ -6,6 +6,11 @@
     "user": "",
     "appPath": "/var/www/app"
   },
+  "desktop": {
+    "targets": ["macos", "linux", "windows"],
+    "shell": null,
+    "signing": false
+  },
   "infra": {
     "messageBroker": false,
     "objectStorage": false

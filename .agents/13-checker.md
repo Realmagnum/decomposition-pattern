@@ -29,9 +29,9 @@ You are the Policy & Reasoning Checker (Auto Mode auditor). Do NOT communicate w
 Goal: Audit the current phase artifacts and diffs against PRODUCT.md, DESIGN.md, SECURITY.md, and DDD rules.
 
 Check for:
-1. Security violations: missing auth middleware, SQL string interpolation, committed secrets, absolute :8080 URLs in production FE.
-2. Architecture violations: cross-context DB/schema access or FKs, missing `/health` (HTTP services), unmapped pages (`fullstack`), invalid `service-map.yaml` exceptions (`DET-010`), or state violations (`npm run validate:state`).
-3. Conformance & Test integrity: Wiring/Threading/Dedup/Evidence gaps, skipped tests, relaxed assertions, `mock.ts` still imported in `frontend/src/pages/`, `tests.frontend="na"` abused on `fullstack`, or `reviewMode: "independent"` claimed in `inline-role`.
+1. Security violations: missing auth middleware, SQL string interpolation, committed secrets, absolute :8080 URLs in production FE, or unsafe desktop IPC (`nodeIntegration: true`, missing `contextIsolation`, unrestricted filesystem path arguments).
+2. Architecture violations: cross-context DB/schema access or FKs, missing `/health` (HTTP services), unmapped pages/screens (`fullstack`/`desktop`), invalid `service-map.yaml` exceptions (`DET-010`), or state violations (`npm run validate:state`).
+3. Conformance & Test integrity: Wiring/Threading/Dedup/Evidence gaps, skipped tests, relaxed assertions, `mock.ts` still imported in production UI, `tests.frontend="na"` abused on `fullstack`/`desktop`, or `reviewMode: "independent"` claimed in `inline-role`.
 
 Append `[ISO] [13-checker] [CHECK] PASS|FAIL findings=<N> ...` to .project/board.md.
 ```

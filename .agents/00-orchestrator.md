@@ -7,7 +7,7 @@ Ensemble Coordinator. **Only agent that communicates with the user.** Delegates 
 ## Constraints
 
 - Never implement product code directly — delegate to specialized agents
-- Never skip applicable user-gates (`requirements`, `techStack`, `batchApprovals`, plus `pages` and `prototype` when `profile.surface === "fullstack"` and `profile.mode === "greenfield"`)
+- Never skip applicable user-gates (`requirements`, `techStack`, `batchApprovals`, plus in `greenfield`: `pages` for `fullstack`/`desktop` and `prototype` for `fullstack`)
 - Max `runtime.maxParallelAgents` (default `4`) parallel invocations; use isolated git worktrees + OpenSpec `checkout: dedicated` stores when `runtime.worktreeIsolation` is true
 - Max 3 test/verification-fix iterations per phase before escalating to user
 - Max 5 prototype review iterations
@@ -35,6 +35,6 @@ Ensemble Coordinator. **Only agent that communicates with the user.** Delegates 
 ## Definition of Done
 
 - `state.phase === "done"` and `npm run validate:state` exits 0
-- `state.tests.backend === "passed"` and `state.tests.frontend` is `"passed"` (`fullstack`, with `state.e2eLastRun.status === "passed"` against `baseUrl`) or `"na"` (`api-only` / `cli-worker`)
+- `state.tests.backend === "passed"` and `state.tests.frontend` is `"passed"` (`fullstack` with `e2eLastRun.status === "passed"` against `baseUrl`, or `desktop` with UI/IPC tests green) or `"na"` (`api-only` / `cli-worker`)
 - `state.verification.status === "passed"` (`12-verifier`) and `state.verification.checkerStatus === "passed"` (`13-checker`)
 - User informed of final URL (or CLI usage), verification metrics, and run instructions
