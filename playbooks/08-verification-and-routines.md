@@ -5,7 +5,7 @@
 
 ## 1. Independent Verification (`12-verifier`, fresh context)
 
-Run after `tests.frontend === "passed"` (or after `deploy` / `backend_tests` when `surface !== "fullstack"`, or standalone via `/verify-product`):
+Run after `tests.frontend === "passed"` (`fullstack` & `desktop`), after `deploy` when `surface` is `api-only` / `cli-worker`, or standalone via `/verify-product`:
 
 1. **Deterministic & OpenSpec validation:**
    ```bash
@@ -14,7 +14,7 @@ Run after `tests.frontend === "passed"` (or after `deploy` / `backend_tests` whe
    npm run openspec:validate
    ```
 2. **5 Conformance Passes:** Wiring, Emission, Threading, Dedup, Evidence (`Requirement → file:line → Test`).
-3. **Contract & Edge-Case Verification:** check 401/403 auth, 404 handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states (when `surface === "fullstack"`).
+3. **Contract & Edge-Case Verification:** check 401/403 auth or desktop IPC sandbox rules, 404/error handling, boundary inputs, and `DESIGN.md` loading/empty/error UI states (when `surface` is `fullstack` or `desktop`).
 4. **Measurable Optimization Loop (max 3 iterations, skipping `null` targets):**
    - Measure `pageLoadMs` (< `state.targets.pageLoadMs`, `fullstack`), `apiP95Ms` (< `200`, HTTP surfaces), `consoleErrors` (`0`, `fullstack`).
    - Fix root causes and **problem classes** (add regression tests), not one-off symptoms.

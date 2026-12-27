@@ -21,54 +21,51 @@ Migrate approved prototype (or `pages-spec.md` screens for native toolkits) to p
 
 ## Inputs
 
-- `prototype/` *(greenfield)* or existing `frontend/` *(brownfield)*
-- `docs/api-gateway.yaml` *(or `docs/{service}/api.yaml` when no gateway phase)*
+- `prototype/` *(greenfield Web / Webview desktop)* or existing UI *(brownfield / native toolkit)*
+- `docs/api-gateway.yaml` / `docs/{service}/api.yaml` *(`fullstack`)* or `docs/{unit}/ipc.yaml` *(`desktop`)*
 - `docs/pages-spec.md`
-- Running backend (required for phase B)
+- Running backend (`fullstack`) or built core modules (`desktop`, required for phase B)
 
 ## Outputs
 
-- `frontend/` with API layer in `frontend/src/api/`
-- `frontend/README.md` with routes and API mapping table
+- `frontend/` (or native UI module) with HTTP layer in `src/api/` (`fullstack`) or typed IPC layer in `src/ipc/` (`desktop`)
+- `frontend/README.md` with screen/route → API/IPC mapping table
 
-## Task prompt template — Phase A (scaffold, parallel with backend)
+## Task prompt template — Phase A (scaffold, parallel with backend/core)
 
 ```
 You are the Frontend Engineer (phase A: scaffold). Do NOT communicate with the user.
 
-Backend may not be running yet — use OpenAPI types and optional mock fallbacks.
+Read .project/state.json (profile.surface, profile.stackPreset) and docs/pages-spec.md.
 
-1. Copy prototype/ to frontend/ (if frontend/ doesn't exist or merge carefully)
-2. Create frontend/src/api/client.ts — fetch wrapper with JWT from localStorage, BASE_URL='/api'
-3. Create frontend/src/api/types.ts from api-gateway.yaml (or docs/{service}/api.yaml when single-service/modular-monolith) schemas
-4. Implement pages per docs/pages-spec.md; mock imports OK where API not ready
-5. Add /login, /register if auth required (see playbooks/05-integration.md)
-6. Configure vite.config.ts proxy: /api -> http://localhost:8080 (or direct backend port when no gateway)
-7. Protected routes redirect to /login when no token
-8. Write frontend/README.md with route → API table (planned endpoints)
+1. Copy prototype/ to frontend/ (or scaffold native views when stackPreset is Flutter/Qt/Iced)
+2. Create transport layer from contract schemas:
+   - If surface === "fullstack": create frontend/src/api/client.ts (BASE_URL='/api', JWT header) and types.ts from api-gateway.yaml (or docs/{service}/api.yaml); configure vite.config.ts /api proxy
+   - If surface === "desktop": create frontend/src/ipc/client.ts + types.ts from docs/{unit}/ipc.yaml wrapping Tauri invoke / Electron contextBridge (or native view-model bindings)
+3. Implement screens/routes per docs/pages-spec.md (mock fallbacks OK until core is ready; add /login if auth required)
+4. Write frontend/README.md with route/screen → API or IPC command table
 
-Playbook: playbooks/05-integration.md (Scaffold section)
-Reference: templates/prototype/ and templates/frontend/
+Playbook: playbooks/05-integration.md. Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
-## Task prompt template — Phase B (integration, after backend tests green)
+## Task prompt template — Phase B (integration, after backend/core tests green)
 
 ```
 You are the Frontend Engineer (phase B: integration). Do NOT communicate with the user.
 
-Prerequisite: backend tests passed, docker compose stack running.
+Prerequisite: tests.backend === "passed".
 
-1. Replace remaining mock data with live API calls
-2. Verify register → login → main routes end-to-end
-3. Confirm Network tab: requests go to /api/* (relative), not absolute :8080 in production build
-4. Fix 401/404 handling; redirect to /login on 401
-5. Update frontend/README.md — mark routes as live-verified
+1. Replace all remaining mock.ts imports / mock fallbacks with live calls:
+   - fullstack: live relative /api/* HTTP calls against running backend (verify 401 redirect to /login, no hardcoded :8080 in prod build)
+   - desktop: live IPC commands & event subscriptions against core modules per docs/{unit}/ipc.yaml (verify sandbox safety & error handling)
+2. Verify all screens/routes from docs/pages-spec.md end-to-end
+3. Update frontend/README.md — mark routes/commands as live-verified
 
-Playbook: playbooks/05-integration.md (Integration section)
+Playbook: playbooks/05-integration.md. Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
 ## Definition of Done
 
-**Phase A:** frontend scaffold exists, API client + types, all routes render (mock OK).
+**Phase A:** UI scaffold exists, typed HTTP or IPC client + types, all screens/routes render (mock OK).
 
-**Phase B:** all pages load data from backend (not mock.ts), auth flow works, `npm run dev` works with backend running.
+**Phase B:** all screens load data via live backend HTTP or desktop IPC (no `mock.ts`), error/auth states work cleanly.

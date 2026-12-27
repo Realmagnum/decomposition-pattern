@@ -14,7 +14,7 @@ Lock `state.profile` during `discovery` / `tech_stack` so the state machine adap
 |-------|--------------------------|----------------|
 | `mode` | `greenfield` \| `brownfield` | `brownfield` audits existing code/contracts first (see `playbooks/09-investigate-feature.md`), skips greenfield `pages`/`prototype` unless re-prototyping UI, confirms existing deploy config at `batch_approvals`, and applies incremental OpenSpec deltas instead of overwriting from blank `templates/`. |
 | `topology` | `microservices` \| `modular-monolith` \| `single-service` | `microservices` (`>= 2` services): DB-per-service + `service-map.yaml` + `gateway`. `modular-monolith` (`>= 2` modules in 1 deployable unit): isolated DB schema per module + `service-map.yaml` (`validate:arch`), skips `gateway` unless BFF needed. `single-service` (`1` service): skips `gateway` and multi-service `service-map.yaml`. |
-| `surface` | `fullstack` \| `desktop` \| `api-only` \| `cli-worker` | `fullstack`: full Web UI + HTTP API + Playwright E2E. `desktop`: cross-platform Desktop GUI (`Tauri v2`, `Electron`, `Wails`, `Flutter`, `Qt`, `Iced`) — uses `pages-spec.md` screens, IPC command/event contracts (`transport: ipc`), skips HTTP `gateway` & `baseUrl`, builds native bundles + `--smoke-test` + cross-OS CI matrix (`macos`/`linux`/`windows`), requires UI/IPC `tests.frontend = "passed"`. `api-only`: skips UI phases (`tests.frontend = "na"`), smokes HTTP `baseUrl`. `cli-worker`: skips UI + `gateway` + `baseUrl` (`tests.frontend = "na"`). |
+| `surface` | `fullstack` \| `desktop` \| `api-only` \| `cli-worker` | `fullstack`: full Web UI + HTTP API + Playwright E2E. `desktop`: cross-platform Desktop GUI (`Tauri v2`, `Electron`, `Wails`, `Flutter`, `Qt`, `Iced`) — uses `pages-spec.md` screens, IPC contracts (`transport: ipc`), sets `targets.apiP95Ms = null`, skips HTTP `gateway` & `baseUrl`, builds native bundles + `--smoke-test` + cross-OS CI matrix (`macos`/`linux`/`windows`), requires UI/IPC `tests.frontend = "passed"`. `api-only`: skips UI phases (`tests.frontend = "na"`, `targets.pageLoadMs = null`, `targets.consoleErrors = null`), smokes HTTP `baseUrl`. `cli-worker`: skips UI + `gateway` + `baseUrl` (`tests.frontend = "na"`, `targets.pageLoadMs = null`, `targets.apiP95Ms = null`, `targets.consoleErrors = null`). |
 | `stackPreset` | `node-ts-react` \| `<custom>` | `node-ts-react` copies `templates/`. Custom stacks approved in `docs/tech-stack.md` (`tauri-rust-react`, `electron-ts`, `flutter`, `qt-cpp`, `python-fastapi`, `go`, `rust`, `nextjs`) use native build/test tools while keeping schema, migrations, health/smoke, `service-map.yaml`, and 5 Conformance Pass invariants. |
 
 ## Phase transitions
@@ -72,6 +72,7 @@ Write answers to `.project/deploy.json`:
 {
   "target": "local",
   "ssh": { "key": ".ssh/id_rsa", "host": "", "user": "", "appPath": "" },
+  "desktop": { "targets": ["macos", "linux", "windows"], "shell": null, "signing": false },
   "infra": { "messageBroker": false, "objectStorage": false },
   "ci": "none",
   "domain": null
@@ -112,7 +113,9 @@ When `tests.backend === "failed"` or subagent reports failures:
 
 Same for `testFixIterations.frontend` with 11-frontend-test-engineer.
 
-**Never set `tests.frontend = "passed"`** unless Playwright exited 0 against `state.baseUrl` (full URL including port).
+**Never set `tests.frontend = "passed"`** unless:
+- `fullstack`: Playwright exited 0 against `state.baseUrl` (full URL including port, recorded in `e2eLastRun`), or
+- `desktop`: the UI + IPC / native desktop test suite exited 0 covering all screens in `docs/pages-spec.md`.
 
 ## OpenSpec v2 integration
 

@@ -3,17 +3,17 @@
 **Agents:** 07-backend-engineer, 08-backend-test-engineer, 10-frontend-engineer (phase A, parallel)  
 **Output:** `backend/`, `frontend/` scaffold
 
-## Implementation (parallel with frontend scaffold when `surface === "fullstack"`)
+## Implementation (parallel with UI scaffold when `surface` is `"fullstack"` or `"desktop"`)
 
-After API specs (and `docs/api-gateway.yaml` when `gateway` phase applies) exist, launch **in parallel** (max `runtime.maxParallelAgents`, using isolated git worktrees + OpenSpec `checkout: dedicated` stores when supported):
+After API / IPC specs (and `docs/api-gateway.yaml` when `gateway` phase applies) exist, launch **in parallel** (max `runtime.maxParallelAgents`, using isolated git worktrees + OpenSpec `checkout: dedicated` stores when supported):
 
 - **07-backend-engineer** × N — one Task per service/module in `services[]`
-- **10-frontend-engineer phase A** *(only when `profile.surface === "fullstack"`)* — copy prototype, API client, pages (mock OK)
+- **10-frontend-engineer phase A** *(when `profile.surface` is `"fullstack"` or `"desktop"`)* — UI scaffold, HTTP or IPC client, screens (mock OK)
 
 For each backend service/module:
 
-1. Copy `templates/backend/service/` → `backend/{service}/` *(when `stackPreset === "node-ts-react"`, or scaffold idiomatic project in `backend/` / `modules/` per `docs/tech-stack.md`)*
-2. Implement per `docs/{service}/api.yaml` (or CLI/worker contract) and `db.md`
+1. Copy `templates/backend/service/` → `backend/{service}/` *(when `stackPreset === "node-ts-react"`, or scaffold idiomatic project in `backend/` / `modules/` / `src-tauri/` per `docs/tech-stack.md`)*
+2. Implement per `docs/{service}/api.yaml`, `ipc.yaml`, or CLI/worker contract, plus `db.md`
 3. Database/schema migrations in `migrations/`
 4. Dockerfile *(when containerized)*, `.env.example`, README
 

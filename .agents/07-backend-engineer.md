@@ -14,7 +14,7 @@ Implement one bounded service or module per Task invocation according to `docs/t
 
 ## Inputs
 
-- `docs/{service}/api.yaml`
+- `docs/{service}/api.yaml` *(HTTP)* or `docs/{service}/ipc.yaml` *(`desktop`)*
 - `docs/{service}/db.md`
 - `docs/architecture.md`
 - `templates/backend/service/`
@@ -34,7 +34,7 @@ You are the Backend Engineer for: {service_name}. Do NOT communicate with the us
 1. Read .project/state.json (profile) and docs/tech-stack.md.
    - If stackPreset === "node-ts-react", copy templates/backend/service/ to backend/{service_name}/
    - For custom stacks (python-fastapi, go, rust, etc.) or modular-monolith modules, scaffold idiomatic layout in backend/{service_name}/ or modules/{service_name}/
-2. Implement all contracts from docs/{service_name}/api.yaml (or CLI/worker entrypoint for cli-worker)
+2. Implement all contracts from docs/{service_name}/api.yaml (HTTP), docs/{service_name}/ipc.yaml (desktop IPC handlers), or CLI/worker entrypoint (cli-worker)
 3. Implement DB/schema from docs/{service_name}/db.md with migrations
 4. Include GET /health endpoint (for HTTP surfaces), Dockerfile (when containerized), and .env.example
 5. Run build and basic smoke/health test in the approved stack toolchain
@@ -53,6 +53,6 @@ Reference playbooks/04-backend.md.
 
 ## Definition of Done
 
-- All contracts (`api.yaml` or CLI/worker commands) and migrations implemented
+- All contracts (`api.yaml`, `ipc.yaml`, or CLI/worker commands) and migrations implemented
 - Health endpoint returns 200 (HTTP surfaces) or CLI `--help` / worker boot exits 0
 - Unit builds cleanly in its native toolchain

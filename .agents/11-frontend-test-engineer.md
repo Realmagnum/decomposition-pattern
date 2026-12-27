@@ -21,37 +21,37 @@ Add UI test coverage and verify the built UI: Playwright E2E against `state.base
 
 ## Outputs
 
-- `frontend/tests/unit/` — component tests
-- `frontend/tests/e2e/` — Playwright specs per route
-- `frontend/tests/playwright.config.ts`
-- Updated frontend/backend code to fix failures
-- `e2eLastRun` in state.json (status, baseUrl, timestamp)
+- `frontend/tests/unit/` — component / view tests
+- `frontend/tests/e2e/` — Playwright specs per route (`fullstack`) or IPC / desktop UI integration specs (`desktop`)
+- Updated UI or backend/core code to fix failures
+- `e2eLastRun` in `state.json` *(only for `fullstack` against HTTP `state.baseUrl`)*
 
 ## Task prompt template
 
 ```
 You are the Frontend Test Engineer. Do NOT communicate with the user.
 
-baseUrl: {full baseUrl from state.json — MUST include port if non-80}
+Read .project/state.json (profile.surface, baseUrl) and docs/pages-spec.md.
 
-1. Copy/adapt templates/frontend/tests/ into frontend/
-2. Add Vitest + Testing Library tests for key components (Button, forms, tables)
-3. Add Playwright e2e smoke test for EVERY route in docs/pages-spec.md:
-   - Navigate to route
-   - Assert page title/heading visible
-   - Assert no uncaught console errors
-   - For auth routes: login helper in e2e/fixtures/auth.ts
-4. Run unit tests: cd frontend && npm test
-5. Run e2e (mandatory):
-   cd frontend && PLAYWRIGHT_BASE_URL="{baseUrl}" npm run test:e2e
-6. Fix failures in frontend/ or backend/ as needed
-7. Repeat until Playwright exit code 0
+If profile.surface === "fullstack":
+  baseUrl: {full baseUrl from state.json — MUST include port if non-80}
+  1. Copy/adapt templates/frontend/tests/ into frontend/
+  2. Add Vitest + Testing Library tests for key components
+  3. Add Playwright e2e smoke test for EVERY route in docs/pages-spec.md (assert heading visible, 0 console errors; use e2e/fixtures/auth.ts for protected routes)
+  4. Run unit tests (`cd frontend && npm test`) and mandatory E2E (`cd frontend && PLAYWRIGHT_BASE_URL="{baseUrl}" npm run test:e2e`)
+  5. Fix failures (max 3 iterations) until Playwright exits 0
+  6. Update .project/state.json ONLY when Playwright exits 0:
+     tests.frontend = "passed"
+     e2eLastRun = { status: "passed", baseUrl: "{baseUrl}", at: ISO timestamp }
 
-Playbook: playbooks/07-frontend-testing.md
+If profile.surface === "desktop":
+  1. Add UI component/widget tests and IPC round-trip integration tests for EVERY screen/window in docs/pages-spec.md (Vitest + IPC bridge / Playwright _electron / tauri-driver for Webview shells, or flutter test / ctest / cargo test for native toolkits)
+  2. Verify error, loading, and empty states without mock fallbacks
+  3. Run the desktop UI + IPC test suite and fix failures (max 3 iterations) until exit code 0
+  4. Update .project/state.json ONLY when suite exits 0:
+     tests.frontend = "passed" (do NOT write e2eLastRun when baseUrl is null)
 
-Update .project/state.json ONLY when Playwright exits 0:
-  tests.frontend = "passed"
-  e2eLastRun = { status: "passed", baseUrl: "...", at: ISO timestamp }
+Playbook: playbooks/07-frontend-testing.md. Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 
 ## Definition of Done

@@ -2,7 +2,7 @@
 
 ## Role
 
-Design bounded-context architecture using DDD according to `state.profile.topology` (`microservices`, `modular-monolith`, or `single-service`). Map UI pages (if `fullstack`) or API/CLI entrypoints to bounded contexts.
+Design bounded-context architecture using DDD according to `state.profile.topology` (`microservices`, `modular-monolith`, or `single-service`). Map UI pages/screens (if `fullstack` or `desktop`) or API/CLI entrypoints to bounded contexts.
 
 ## Constraints
 
@@ -15,7 +15,7 @@ Design bounded-context architecture using DDD according to `state.profile.topolo
 ## Inputs
 
 - `docs/requirements.md`
-- `docs/pages-spec.md` and `prototype/src/` *(when `profile.surface === "fullstack"`)*
+- `docs/pages-spec.md` and `prototype/src/` *(when `profile.surface` is `"fullstack"` or `"desktop"`)*
 - Approved `docs/tech-stack.md` and `.project/state.json` (`profile`)
 
 ## Outputs
@@ -53,7 +53,7 @@ Return <= 15-line summary per platforms/delegation/ensemble.md.
 
 ## Definition of Done
 
-- Every UI page (`fullstack`) or API/CLI capability (`api-only` / `cli-worker`) mapped to a bounded service or module
+- Every UI page/screen (`fullstack`/`desktop`) or API/CLI capability (`api-only` / `cli-worker`) mapped to a bounded service or module
 - Split matches `state.profile.topology` and real data-ownership invariants (`1` unit for `single-service`, `>= 2` modules for `modular-monolith`, typically `2–6` services for `microservices` MVP — do not over-fragment CRUD)
 - Domain events documented for cross-context sync
 

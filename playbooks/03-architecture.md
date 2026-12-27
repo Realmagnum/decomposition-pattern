@@ -5,7 +5,7 @@
 
 ## Architecture
 
-1. Task → Architect: analyze requirements + prototype pages/mock data (if `fullstack`) or API/CLI capabilities (`api-only` / `cli-worker`)
+1. Task → Architect: analyze requirements + pages/screens & prototype (if `fullstack` or `desktop`) or API/CLI capabilities (`api-only` / `cli-worker`)
 2. Write `docs/architecture.md` matching `state.profile.topology` (`microservices`, `modular-monolith`, or `single-service`):
    - DDD bounded contexts
    - Mermaid service/module diagram
@@ -18,7 +18,7 @@
 
 For each unit in `services[]` (max 4 parallel Tasks):
 
-1. Task → API Designer: `docs/{unit}/api.yaml` (if HTTP) + `db.md` + `service-map.yaml` (when `services.length >= 2`, or under `modules/{unit}/service-map.yaml` for modular monoliths)
+1. Task → API Designer: `docs/{unit}/api.yaml` (HTTP) or `ipc.yaml` (`desktop`) + `db.md` + `service-map.yaml` (when `services.length >= 2`, or under `modules/{unit}/service-map.yaml` for modular monoliths)
 2. Cover all actions, domain events (`dedup_key`), and `edge_cases[]` test paths for that bounded context
 3. When `services.length >= 2`, run `npm run validate:arch:design && npm run render:arch` (generates `docs/architecture-map.html`)
 

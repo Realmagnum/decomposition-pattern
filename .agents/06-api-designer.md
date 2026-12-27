@@ -50,7 +50,7 @@ Single entry point at /api/*.
 
 ## Definition of Done
 
-- Every UI/API/CLI capability has a corresponding contract (`api.yaml` or CLI/event contract) and `db.md`
+- Every UI/API/IPC/CLI capability has a corresponding contract (`api.yaml`, `ipc.yaml`, or CLI/event contract) and `db.md`
 - When `services.length >= 2`, every unit has `service-map.yaml`, `npm run validate:arch:design` exits 0, and `npm run render:arch` generates `docs/architecture-map.html`
 - When `gateway` phase applies (`microservices` HTTP or BFF), `docs/api-gateway.yaml` routes to all HTTP services
 

@@ -22,13 +22,11 @@ server: {
 }
 ```
 
-## Integration (phase B — after backend tests green)
+## Integration (phase B — after backend/core tests green)
 
-1. Replace all `mock.ts` imports with live API calls
-2. Backend running (`docker compose up`)
-3. `cd frontend && npm install && npm run dev`
-4. Register → login → navigate all routes
-5. Data loads from API (Network tab — no mock)
+1. Replace all `mock.ts` imports with live calls:
+   - **`fullstack`:** backend running (`docker compose up`), `cd frontend && npm install && npm run dev`, verify register → login → all routes load via `/api/*` (no mock)
+   - **`desktop`:** wire views to real IPC handlers (`invoke` / `ipcRenderer.invoke` / native bindings) per `docs/{unit}/ipc.yaml`; verify sandbox isolation (`contextIsolation: true`, no `nodeIntegration: true`, scoped Tauri capabilities) and error states
 
 ### Production client rules
 
