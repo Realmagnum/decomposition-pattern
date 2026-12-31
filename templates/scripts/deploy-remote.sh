@@ -57,7 +57,19 @@ fi
 
 SSH_OPTS=(-i "$KEY_PATH" -o StrictHostKeyChecking=accept-new)
 REMOTE="${USER}@${HOST}"
-RSYNC_SSH="ssh -i '$KEY_PATH' -o StrictHostKeyChecking=accept-new"
+printf -v KEY_PATH_QUOTED '%q' "$KEY_PATH"
+RSYNC_SSH="ssh -i ${KEY_PATH_QUOTED} -o StrictHostKeyChecking=accept-new"
+
+echo "==> Capturing pre-deploy state (for rollback reference per agent-contract.md)"
+ssh "${SSH_OPTS[@]}" "$REMOTE" bash -s -- "$APP_PATH" <<'EOF' || true
+set -euo pipefail
+APP_PATH="$1"
+if [[ -d "${APP_PATH}/backend" ]]; then
+  cd "${APP_PATH}/backend"
+  docker compose ps || true
+  docker compose images || true
+fi
+EOF
 
 echo "==> Syncing project to ${REMOTE}:${APP_PATH}"
 rsync -avz --delete \
@@ -69,12 +81,14 @@ rsync -avz --delete \
   --exclude .ssh \
   --exclude .env \
   --exclude .env.local \
+  --exclude '.env.*' \
   -e "$RSYNC_SSH" \
   "$ROOT/" "${REMOTE}:${APP_PATH}/"
 
 echo "==> Building and starting stack on remote"
-ssh "${SSH_OPTS[@]}" "$REMOTE" bash -s <<EOF
+ssh "${SSH_OPTS[@]}" "$REMOTE" bash -s -- "$APP_PATH" <<'EOF'
 set -euo pipefail
+APP_PATH="$1"
 cd "${APP_PATH}/backend"
 if [[ ! -f .env ]]; then
   echo "warning: ${APP_PATH}/backend/.env missing — copy from .env.example and set secrets"
@@ -85,3 +99,4 @@ docker compose ps
 EOF
 
 echo "==> Remote deploy finished. Run post-deploy-smoke.sh against baseUrl (see playbooks/06-deploy.md)."
+echo "    Rollback hint: revert git commit or restore previous image tags, re-sync, and run 'docker compose up -d'."

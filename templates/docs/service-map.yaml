@@ -13,7 +13,7 @@ service:
     - Manage Example lifecycle
 
 api:
-  # Set transport: ipc for Desktop GUI modules (Tauri / Electron / Wails / Qt / Flutter); omit or use http for REST APIs
+  # Set transport: http (REST), grpc (internal/external gRPC), or ipc (Desktop GUI: Tauri / Electron / Wails / Qt / Flutter)
   transport: http
   public_prefix: /api/example
   endpoints:
@@ -26,6 +26,10 @@ api:
         key_source: "header: X-Idempotency-Key"
 
 dependencies:
+  # In brownfield mode (profile.mode: "brownfield"), untouched neighbors whose directories exist on disk
+  # can be listed directly in sync[] (emits DET-002 WARN instead of BLOCK); typos still BLOCK.
+  # External third-party APIs use:
+  # - { service: stripe-api, external: true }
   sync: []
   storage:
     # Use type: postgres (DB-per-service in microservices) or type: postgres-schema (isolated schema-per-module in modular-monolith)

@@ -51,4 +51,5 @@ Update .project/state.json tests.backend to "passed" only when ALL services gree
 
 - Native test runner (`npm test`, `pytest`, `go test`, `cargo test`, etc.) exits 0 in every unit
 - Core CRUD, auth flows, and all `service-map.yaml` `edge_cases[]` test files exist and pass (`npm run validate:arch` exits 0)
+- At least one cross-layer / wiring integration test exercises production entrypoint/handler/subscriber/outbox wiring with realistic seed/fixture values (mock-only unit tests alone do not prove end-to-end wiring)
 - No skipped tests without documented reason

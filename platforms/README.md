@@ -2,7 +2,7 @@
 
 One AI platform per project — configured via `npm run setup`.
 
-Registry: [registry.json](registry.json) (aligned with OpenSpec v2.4.2, 47+ tools + `agents` universal target).
+Registry: [registry.json](registry.json) (49 curated tools aligned with OpenSpec v2.4.2, including `agents` universal target).
 
 ## Setup (recommended)
 

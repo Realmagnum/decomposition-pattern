@@ -21,11 +21,6 @@ build/
 .project/deploy.json
 .project/board.md
 
-# OpenSpec runtime
-openspec/changes/*/
-!openspec/changes/_template/
-!openspec/changes/_template/**
-
 # SpecStory
 .specstory/
 

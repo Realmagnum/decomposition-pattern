@@ -18,8 +18,8 @@
 
 For each unit in `services[]` (max 4 parallel Tasks):
 
-1. Task → API Designer: `docs/{unit}/api.yaml` (HTTP) or `ipc.yaml` (`desktop`) + `db.md` + `service-map.yaml` (when `services.length >= 2`, or under `modules/{unit}/service-map.yaml` for modular monoliths)
-2. Cover all actions, domain events (`dedup_key`), and `edge_cases[]` test paths for that bounded context
+1. Task → API Designer: `docs/{unit}/api.yaml` (HTTP) or `ipc.yaml` (`desktop`) + `db.md` + `service-map.yaml` (when `services.length >= 2`, under `docs/{unit}/`, `services/{unit}/`, or `modules/{unit}/`; `api.transport` may be `http`, `grpc`, or `ipc`). In `brownfield` mode, map only modified units (untouched existing repo directories in `dependencies.sync` emit `DET-002 WARN` automatically) or run `npm run scaffold:maps`.
+2. Cover all actions, domain events (`dedup_key`), batch RPC usage, and `edge_cases[]` test paths for that bounded context
 3. When `services.length >= 2`, run `npm run validate:arch:design && npm run render:arch` (generates `docs/architecture-map.html`)
 
 ## Gateway *(when `topology === "microservices"` or BFF needed)*

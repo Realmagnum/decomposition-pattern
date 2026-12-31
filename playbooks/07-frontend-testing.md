@@ -27,14 +27,14 @@ Add to `frontend/package.json`:
 ```json
 {
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --config=tests/vitest.config.ts",
+    "test:watch": "vitest --config=tests/vitest.config.ts",
     "test:e2e": "playwright test --config=tests/playwright.config.ts"
   }
 }
 ```
 
-Copy `templates/frontend/tests/vitest.config.ts` and `vitest.setup.ts` to `frontend/tests/` (or project root — match `vitest.config.ts` paths).
+Copy `templates/frontend/tests/` into `frontend/tests/` (both `vitest.config.ts` and `playwright.config.ts` resolve paths relative to `frontend/tests/`).
 
 ## Unit tests
 
@@ -100,8 +100,9 @@ PLAYWRIGHT_BASE_URL=http://localhost:5173 npm run test:e2e
 ## playwright.config.ts
 
 ```ts
+// frontend/tests/playwright.config.ts
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './e2e',
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173',
   },

@@ -5,7 +5,7 @@
 
 ## Steps
 
-1. Copy `templates/prototype/` → `prototype/` (`rsync -a templates/prototype/ prototype/`)
+1. Copy `templates/prototype/` → `prototype/` (cross-platform: `node -e "require('fs').cpSync('templates/prototype', 'prototype', { recursive: true })"`, or `rsync -a templates/prototype/ prototype/` on Unix)
 2. Task → Prototype Designer: implement all pages from `pages-spec.md`
 3. Orchestrator (after agent 03):
    - `cd prototype && npm install`

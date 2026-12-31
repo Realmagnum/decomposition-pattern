@@ -14,8 +14,8 @@ Constitutional threat model and security rules. Checked by `13-checker` and `12-
 - **Database:** Parameterized SQL queries only (`$1, $2` in `pg`); no string interpolation
 - **Cross-service:** No direct DB access across bounded contexts
 
-## 3. Network & Input Validation
+## 3. Network, IPC Sandbox & Input Validation
 
-- Validate request bodies/params at service boundary (return `400` on invalid input)
-- Production SPA calls relative `/api/*` via nginx proxy (no hardcoded internal ports)
-- Helmet + CORS configured on API Gateway
+- Validate request bodies, CLI flags, and IPC arguments at module boundary (return `400` on HTTP or typed error on IPC/CLI)
+- **Web (`fullstack` / `api-only`):** production SPA calls relative `/api/*` via nginx proxy (no hardcoded internal ports); Helmet + scoped CORS configured on API Gateway
+- **Desktop (`desktop`):** enforce IPC sandbox (`contextIsolation: true`, `nodeIntegration: false` in Electron; least-privilege capabilities in Tauri v2); reject filesystem path traversal outside app data directory; never store plaintext secrets in localStorage/renderer state

@@ -42,7 +42,7 @@
     {
       "id": "atomcode",
       "name": "AtomCode",
-      "skillsDir": ".atomcode/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -96,7 +96,7 @@
     {
       "id": "codeassistant",
       "name": "SourceCraft Code Assistant",
-      "skillsDir": ".codeassistant/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -187,7 +187,7 @@
     {
       "id": "dsh",
       "name": "DeepSeek Harness",
-      "skillsDir": ".dsh/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -196,7 +196,7 @@
     {
       "id": "easycode",
       "name": "EasyCode",
-      "skillsDir": ".easycode/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -232,7 +232,7 @@
     {
       "id": "gigacode",
       "name": "GigaCode",
-      "skillsDir": ".gigacode/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -341,7 +341,7 @@
     {
       "id": "oh-my-pi",
       "name": "Oh My Pi",
-      "skillsDir": ".omp/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -377,7 +377,7 @@
     {
       "id": "qwen",
       "name": "Qwen Code",
-      "skillsDir": ".agents/skills",
+      "skillsDir": ".qwen/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,
@@ -413,7 +413,7 @@
     {
       "id": "veai",
       "name": "Veai",
-      "skillsDir": ".veai/skills",
+      "skillsDir": ".agents/skills",
       "delegation": "skill-only",
       "skillInvocation": "/openspec",
       "parallelAgents": false,

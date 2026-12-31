@@ -18,9 +18,12 @@ Constitutional product specification. Every agent (architecture, implementation,
 
 ## 4. Measurable Product & SLO Targets
 
+*(Set inapplicable targets to `null` in `.project/state.json` for `desktop`, `api-only`, or `cli-worker` profiles.)*
+
 | Metric | Target | Verification |
 |--------|--------|--------------|
-| Page load (LCP / main route) | < 500 ms | Playwright / Lighthouse |
-| API P95 latency | < 200 ms | Smoke / load check |
-| Uncaught console errors | 0 | Playwright e2e |
-| CI / test suite duration | < 300 s | `npm test` |
+| Page load (LCP / main route, `fullstack`) | < 500 ms | Playwright / Lighthouse |
+| API P95 latency (`fullstack` / `api-only`) | < 200 ms | Smoke / load check |
+| Uncaught console errors (`fullstack`) | 0 | Playwright e2e |
+| Cold-start `--smoke-test` (`desktop` / `cli-worker`) | exit 0 | Native binary smoke check |
+| CI / test suite duration | < 300 s | `npm test` / native test runner |

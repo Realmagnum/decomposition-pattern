@@ -36,7 +36,11 @@ const esc = (s) =>
 const mermaidLabel = (s) =>
   String(s ?? '')
     .replace(/[\r\n]+/g, ' ')
-    .replace(/"/g, "'")
+    .replace(/[<>]/g, '')
+    .replace(/["`]/g, "'")
+    .replace(/[\[\](){}]/g, ' ')
+    .replace(/;/g, ',')
+    .replace(/\s+/g, ' ')
     .trim();
 
 export function normalizeServiceMapsForRender(mapPaths) {
@@ -103,7 +107,9 @@ export function normalizeServiceMapsForRender(mapPaths) {
 }
 
 export function renderArchitectureHtml(services) {
-  const hasHttpEndpoints = services.some((s) => s.transport !== 'ipc' && Array.isArray(s.endpoints) && s.endpoints.length > 0);
+  const hasHttpEndpoints = services.some(
+    (s) => s.transport !== 'ipc' && s.transport !== 'grpc' && s.name !== 'api-gateway' && Array.isArray(s.endpoints) && s.endpoints.length > 0,
+  );
   const hasIpcEndpoints = services.some((s) => s.transport === 'ipc' && Array.isArray(s.endpoints) && s.endpoints.length > 0);
   const lines = ['flowchart LR'];
   if (hasHttpEndpoints) {
@@ -156,7 +162,8 @@ export function renderArchitectureHtml(services) {
     const id = svcIds.get(s.name);
     lines.push(`  ${id}["${mermaidLabel(s.name)}"]`);
     if (Array.isArray(s.endpoints) && s.endpoints.length > 0) {
-      lines.push(s.transport === 'ipc' ? `  IPC -->|ipc| ${id}` : `  GW --> ${id}`);
+      if (s.transport === 'ipc') lines.push(`  IPC -->|ipc| ${id}`);
+      else if (s.transport !== 'grpc' && s.name !== 'api-gateway') lines.push(`  GW --> ${id}`);
     }
     for (const db of s.storage || []) {
       if (!db?.name) continue;
@@ -231,8 +238,18 @@ ${esc(lines.join('\n'))}
   <div class="grid">${cards}
   </div>
   <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true });
+    const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+    import(MERMAID_CDN)
+      .then(({ default: mermaid }) => {
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+        return mermaid.run({ querySelector: '.mermaid' });
+      })
+      .catch(() => {
+        const note = document.createElement('p');
+        note.style.cssText = 'color:#94a3b8;font-size:0.85rem;margin-top:0.5rem;';
+        note.textContent = 'Offline fallback: Mermaid CDN unreachable; raw diagram source shown above.';
+        document.querySelector('.diagram')?.appendChild(note);
+      });
   </script>
 </body>
 </html>

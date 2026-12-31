@@ -3,7 +3,7 @@
 Two verification layers for `decomposition-pattern`:
 
 1. **Deterministic validation suite (`npm run benchmark`)**
-   Runs `scripts/validate-architecture.mjs`, `scripts/validate-state.mjs`, and `scripts/render-architecture-map.mjs` twice against 13 benchmark cases (fixtures under `benchmarks/fixtures/`, covering `microservices` + `modular-monolith` + `desktop` IPC/Tauri, Python/Rust `::anchor` test bindings, `--phase design` vs `--phase verify`, malformed YAML items, scoped exceptions, one-sided cycle waivers, path-bypass guards, and `STATE-001..004` phase/profile/reviewMode guardrails) and asserts:
+   Runs `scripts/validate-architecture.mjs`, `scripts/validate-state.mjs`, `scripts/render-architecture-map.mjs`, `scripts/setup.mjs`, and `templates/scripts/post-deploy-smoke.sh` against 17 benchmark cases (fixtures under `benchmarks/fixtures/` plus isolated regression tests covering `microservices` + `modular-monolith` + `desktop` IPC/Tauri, Python/Rust `::anchor` test bindings, `--phase design` vs `--phase verify`, malformed YAML items, scoped exceptions, overlapping cycles, one-sided cycle waivers, path-bypass guards, `STATE-001..004` phase/profile/date-time/reviewMode guardrails, setup CLI `--clean` pruning, and HTTP 404/500 smoke blocking) and asserts:
    - exact expected exit code (`0` or `1`)
    - exact set of active `BLOCK` rule IDs (`DET-*`, `STATE-*`)
    - byte-for-byte deterministic JSON output between runs

@@ -4,7 +4,7 @@
 
 <!-- Business motivation from docs/requirements.md and PRODUCT.md -->
 
-## What
+## What Changes
 
 <!-- Summary of capabilities being added (behavior-based capability names) -->
 

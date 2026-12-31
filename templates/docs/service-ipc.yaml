@@ -1,0 +1,41 @@
+# Typed IPC contract for Desktop GUI modules (surface: desktop — Tauri / Electron / Wails / Qt / Flutter)
+# Copy to docs/{unit}/ipc.yaml and reference from service-map.yaml (api.transport: ipc)
+openipc: 1.0.0
+module: MODULE_NAME
+description: Replace with IPC commands and UI events for this bounded context
+
+commands:
+  example_action:
+    description: Perform primary bounded-context action via typed IPC bridge
+    args:
+      id:
+        type: string
+        format: uuid
+        required: true
+      payload:
+        type: string
+        maxLength: 4096
+        required: true
+    returns:
+      id: string
+      status: string
+    errors:
+      - code: INVALID_INPUT
+        when: Argument fails schema or path-boundary validation
+      - code: NOT_FOUND
+        when: Requested entity does not exist
+    idempotency:
+      required: true
+      key_source: "arg: request_id"
+
+events:
+  emitted_to_ui:
+    - name: module.example.updated
+      payload:
+        id: string
+        status: string
+
+sandbox:
+  allowed_scopes:
+    - "$APPDATA/**"
+  forbid_path_traversal: true

@@ -11,6 +11,7 @@ rules:
   design:
     - Define DDD bounded contexts, isolated data ownership (DB-per-service in MSA or schema-per-module in modular monolith), and domain events
     - Specify measurable SLO targets (e.g. API P95, page load ms when fullstack, CI runtime) and security boundaries
+    - Avoid N+1 sync RPC loops when a downstream batch/bulk contract exists, and persist immutable upstream enrichment outputs across retries/re-runs instead of re-calling upstream services
     - Bind every cross-service or cross-module risk to an edge_cases[] entry with a concrete test path
   tasks:
     - Every task MUST state explicit verification criteria (test, command, or observable artifact)

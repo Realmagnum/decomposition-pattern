@@ -89,7 +89,7 @@
         "frontend": { "type": "string", "enum": ["pending", "running", "passed", "failed", "na"] }
       }
     },
-    "baseUrl": { "type": ["string", "null"] },
+    "baseUrl": { "type": ["string", "null"], "minLength": 1 },
     "targets": {
       "type": "object",
       "additionalProperties": false,
@@ -126,6 +126,7 @@
     "e2eLastRun": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["status", "baseUrl", "at"],
       "properties": {
         "status": { "type": "string", "enum": ["passed", "failed"] },
         "baseUrl": { "type": "string", "minLength": 1 },

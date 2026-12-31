@@ -22,3 +22,26 @@ jobs:
       - run: npm run validate
       - run: npm run benchmark
       - run: npm run openspec:validate
+
+  templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - name: Build prototype template
+        run: |
+          npm --prefix templates/prototype ci
+          npm --prefix templates/prototype run build
+      - name: Build and test backend service template
+        run: |
+          TMP_SVC="$(mktemp -d)"
+          cp -r templates/backend/service/. "$TMP_SVC/"
+          npm --prefix "$TMP_SVC" install --no-package-lock
+          npm --prefix "$TMP_SVC" run build
+          npm --prefix "$TMP_SVC" test
+      - name: Syntax-check shell templates
+        run: |
+          bash -n templates/scripts/deploy-remote.sh
+          bash -n templates/scripts/post-deploy-smoke.sh

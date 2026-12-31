@@ -30,8 +30,8 @@ Goal: Audit the current phase artifacts and diffs against PRODUCT.md, DESIGN.md,
 
 Check for:
 1. Security violations: missing auth middleware, SQL string interpolation, committed secrets, absolute :8080 URLs in production FE, or unsafe desktop IPC (`nodeIntegration: true`, missing `contextIsolation`, unrestricted filesystem path arguments).
-2. Architecture violations: cross-context DB/schema access or FKs, missing `/health` (HTTP services), unmapped pages/screens (`fullstack`/`desktop`), invalid `service-map.yaml` exceptions (`DET-010`), or state violations (`npm run validate:state`).
-3. Conformance & Test integrity: Wiring/Threading/Dedup/Evidence gaps, skipped tests, relaxed assertions, `mock.ts` still imported in production UI, `tests.frontend="na"` abused on `fullstack`/`desktop`, or `reviewMode: "independent"` claimed in `inline-role`.
+2. Architecture violations: cross-context DB/schema access or FKs, missing `/health` (HTTP services), unmapped pages/screens (`fullstack`/`desktop`), invalid `service-map.yaml` exceptions (`DET-010`), state violations (`npm run validate:state`), per-item sync RPC loops where a downstream batch RPC exists, or redundant upstream RPC re-calls across retries when immutable results should be cached.
+3. Conformance & Test integrity: Wiring/Emission/Threading/Dedup/Evidence gaps (including handlers/subscribers never wired in `main.*` or `api-gateway`, mismatched pub/sub subjects, or seed-key drift), skipped tests, relaxed assertions, `mock.ts` still imported in production UI, `tests.frontend="na"` abused on `fullstack`/`desktop`, or `reviewMode: "independent"` claimed in `inline-role`.
 
 Append `[ISO] [13-checker] [CHECK] PASS|FAIL findings=<N> ...` to .project/board.md.
 ```

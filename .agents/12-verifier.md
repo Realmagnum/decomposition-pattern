@@ -14,11 +14,11 @@ Independent, **fresh-context** verification engineer. Never shares the implement
 
 ## 5 Conformance Passes (over diff & codebase)
 
-1. **Wiring** — startup DI/init (`server.ts`, `app.ts`, `main.py`, `src-tauri/src/lib.rs`, `cmd/`, `docker-compose.yaml`) has no null/stubbed clients or unregistered IPC commands; ports match gateway/`nginx.conf` (when HTTP).
-2. **Emission** — every event in `service-map.yaml` / `architecture.md` is emitted on *all* required branches (including retry/failure), not just happy path.
-3. **Threading** — every new/changed field is threaded end-to-end across active layers (`UI → HTTP gateway or IPC bridge → core/backend → DB/migrations → seed`) with a single canonical value dictionary (no `city-msk` vs `moscow` drift).
-4. **Dedup** — every consumer enforces its declared `dedup_key` atomically with or after side-effects, verified on replay and N-th attempt.
-5. **Evidence** — explicit table `Requirement/Invariant → file:line → Test covering conflicting case` (isolated tests of broken helpers do not count).
+1. **Wiring** — grep every new handler, subscriber, gateway route, and DI provider across startup entrypoints (`main.*`, `server.ts`, `app.*`, `subscriber.*`, `api-gateway`, `src-tauri/src/lib.rs`, `docker-compose.yaml`): a method only invoked from `*_test.*` or missing public gateway exposure (for HTTP surfaces) is a **blocking failure**.
+2. **Emission** — verify exact topic/subject string parity between publisher code and registered runtime subscribers across *all* required branches (including retry/exhaustion/failure), and confirm zero direct broker `Publish()` calls inside usecase/domain when transactional outbox is required.
+3. **Threading** — every new/changed field is threaded end-to-end across active layers (`UI → HTTP gateway or IPC bridge → core/backend → DB/migrations → seed`); verify seed/fixture/request values match downstream repository lookup keys (canonical IDs vs display names) and failed downstream lookups never silently default to `0`.
+4. **Dedup** — every consumer enforces its declared composite `dedup_key` atomically with or after side-effects, verified on replay and N-th attempt, while transient downstream errors release or keep `pending` attempts retryable instead of permanently swallowing retries.
+5. **Evidence** — explicit table `Requirement/Invariant → file:line → Test covering conflicting case`. Mock-only unit tests do not satisfy `Wiring` (require cross-layer/integration evidence). Also audit changed code against downstream contracts for **N+1 sync RPC loops** (when a batch/bulk RPC exists) and **redundant upstream RPC re-calls on retries** (when immutable upstream results should be cached/carried).
 
 ## Task prompt template (Outcome-driven)
 

@@ -25,6 +25,15 @@ const root = join(__dirname, '..');
 const PROTECTED_DIRS = new Set(['.agents', '.project']);
 const GENERATED_SKILLS = ['build-product', 'verify-product', 'investigate-feature'];
 
+function requireValue(argv, idx, flag) {
+  const next = argv[idx + 1];
+  if (!next || next.startsWith('-')) {
+    console.error(`Missing value for ${flag}`);
+    process.exit(1);
+  }
+  return next;
+}
+
 function parseArgs(argv) {
   const args = {
     tool: null,
@@ -38,16 +47,21 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--tool=')) args.tool = a.slice('--tool='.length);
-    else if (a === '--tool' && argv[i + 1]) args.tool = argv[++i];
+    else if (a === '--tool') args.tool = requireValue(argv, i++, '--tool');
     else if (a.startsWith('--scope=')) args.scope = a.slice('--scope='.length);
-    else if (a === '--scope' && argv[i + 1]) args.scope = argv[++i];
+    else if (a === '--scope') args.scope = requireValue(argv, i++, '--scope');
     else if (a.startsWith('--language=')) args.language = a.slice('--language='.length);
-    else if (a === '--language' && argv[i + 1]) args.language = argv[++i];
+    else if (a === '--language') args.language = requireValue(argv, i++, '--language');
     else if (a === '--detect') args.detect = true;
     else if (a === '--clean') args.clean = true;
     else if (a === '--skip-openspec') args.skipOpenspec = true;
     else if (a === '--list') args.list = true;
     else if (a === '--help' || a === '-h') args.help = true;
+    else {
+      console.error(`Unknown argument: "${a}"`);
+      console.error('Run: npm run setup -- --help');
+      process.exit(1);
+    }
   }
   if (args.scope === 'p') args.scope = 'project';
   else if (args.scope === 'g') args.scope = 'global';
@@ -152,8 +166,20 @@ function promptPlatform(registry) {
 
 function removeGeneratedSkillsAt(skillsDir) {
   let removed = 0;
-  for (const name of GENERATED_SKILLS) {
-    const p = join(root, skillsDir, name);
+  const fullSkillsDir = join(root, skillsDir);
+  if (!existsSync(fullSkillsDir)) return 0;
+
+  const targets = new Set(GENERATED_SKILLS);
+  try {
+    for (const ent of readdirSync(fullSkillsDir)) {
+      if (ent === 'openspec' || ent.startsWith('openspec-')) targets.add(ent);
+    }
+  } catch {
+    // ignore unreadable directory
+  }
+
+  for (const name of targets) {
+    const p = join(fullSkillsDir, name);
     if (!existsSync(p)) continue;
     rmSync(p, { recursive: true, force: true });
     console.log(`  removed ${skillsDir}/${name}/`);
@@ -234,8 +260,13 @@ function runOpenspecInit(toolId, { scope, language }) {
       initArgs.push('--language', language);
     } else {
       const cfg = readFileSync(configPath, 'utf8');
-      if (!cfg.includes(`Language: ${language}`)) {
+      const langLineRe = /^([ \t]+)Language:\s*.*$/m;
+      if (langLineRe.test(cfg)) {
+        writeFileSync(configPath, cfg.replace(langLineRe, (_, indent) => `${indent}Language: ${language}.`));
+      } else if (/^context:\s*\|\r?\n/m.test(cfg)) {
         writeFileSync(configPath, cfg.replace(/^context:\s*\|\r?\n/m, (m) => `${m}  Language: ${language}.\n`));
+      } else {
+        console.warn('  openspec/config.yaml has no "context: |" block; skipping --language update');
       }
     }
   }

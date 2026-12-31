@@ -16,12 +16,12 @@ Design API / IPC / command contracts and database schemas per bounded service or
 
 - `docs/architecture.md` and `.project/state.json` (`profile`, `services`)
 - `docs/pages-spec.md` and `prototype/src/data/mock.ts` *(when `profile.surface` is `"fullstack"` or `"desktop"`)*
-- `templates/docs/service-api.yaml`, `templates/docs/service-db.md`, `templates/docs/service-map.yaml`
+- `templates/docs/service-api.yaml`, `templates/docs/service-ipc.yaml`, `templates/docs/service-db.md`, `templates/docs/service-map.yaml`
 
 ## Outputs
 
 - `docs/{unit}/api.yaml` *(HTTP surfaces)* or `docs/{unit}/ipc.yaml` *(`desktop`)*, and `docs/{unit}/db.md` for each unit
-- `docs/{unit}/service-map.yaml` (or `modules/{unit}/service-map.yaml` for `modular-monolith`; set `api.transport: ipc` for `desktop`) when `services.length >= 2`
+- `docs/{unit}/service-map.yaml` (or `services/{unit}/service-map.yaml` / `modules/{unit}/service-map.yaml`; set `api.transport: http | grpc | ipc`) when `services.length >= 2`. In `brownfield` mode, map only in-scope units (including `api-gateway` if modified) — existing unmapped neighbors on disk automatically emit `DET-002 WARN` instead of `BLOCK` (or use `npm run scaffold:maps`)
 - `docs/api-gateway.yaml` *(gateway consolidation phase, when `topology === "microservices"` and `surface` in `fullstack|api-only`)*
 
 ## Task prompt template (per service / module)
@@ -36,7 +36,7 @@ You are the API Designer for unit: {service_name}. Do NOT communicate with the u
 4. Cross-context refs are UUID without FK
 5. When state.services.length >= 2, write docs/{service_name}/service-map.yaml (or modules/{service_name}/service-map.yaml; set api.transport: ipc for desktop) from templates/docs/service-map.yaml with owned_aggregates, dependencies, events (including dedup_key on every consumed event), and planned edge_cases[] test paths
 
-Templates: templates/docs/service-api.yaml, templates/docs/service-db.md, templates/docs/service-map.yaml
+Templates: templates/docs/service-api.yaml, templates/docs/service-ipc.yaml, templates/docs/service-db.md, templates/docs/service-map.yaml
 Playbook: playbooks/03-architecture.md. Return <= 15-line summary per platforms/delegation/ensemble.md.
 ```
 

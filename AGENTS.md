@@ -1,4 +1,4 @@
-# Карта задач и агентов (Ensemble v2.2)
+# Карта задач и агентов (Ensemble v2.4)
 
 Короткий вход по принципу **Progressive Disclosure**: открывайте только маршрут, нужный для текущей цели. Работает и через skills (`/build-product`, `/investigate-feature`, `/verify-product`), и напрямую по дереву документов.
 
@@ -17,7 +17,7 @@
 | Собрать или развить продукт (адаптивный профиль: `fullstack` / `desktop` / `api-only` / `cli-worker`, `MSA` / `modular-monolith` / `single-service`) | [build-product/SKILL.core.md](build-product/SKILL.core.md) | `/build-product` |
 | Исследовать фичу в существующем проекте (read-only, brownfield) | [playbooks/09-investigate-feature.md](playbooks/09-investigate-feature.md) | `/investigate-feature` |
 | Проверить код, контракты и SLO (5 Conformance Passes) | [.agents/12-verifier.md](.agents/12-verifier.md) + [.agents/13-checker.md](.agents/13-checker.md) | `/verify-product` |
-| Детерминированная проверка состояния и архитектуры (< 1 с) | `npm run validate:state` / `npm run validate:arch` / `npm run render:arch` | — |
+| Детерминированная проверка состояния и архитектуры (< 1 с) | `npm run validate:state` / `npm run validate:arch` / `npm run scaffold:maps` / `npm run render:arch` | — |
 | Деплой и откат | [playbooks/06-deploy.md](playbooks/06-deploy.md) + [.agents/09-devops-engineer.md](.agents/09-devops-engineer.md) | — |
 | Пострелизные рутины (dead code, фаззинг, CI) | [playbooks/08-verification-and-routines.md](playbooks/08-verification-and-routines.md) | — |
 | Передача задачи или эскалация после 3 неудач | [build-product/references/handoff.md](build-product/references/handoff.md) | — |

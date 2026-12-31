@@ -23,7 +23,8 @@ BASE="${BASE%/}"
 echo "==> Post-deploy smoke: $BASE"
 
 echo -n "  /health ... "
-code="$(curl -sf -o /dev/null -w '%{http_code}' "$BASE/health" || echo "000")"
+code="$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/health" 2>/dev/null || true)"
+code="${code:-000}"
 if [[ "$code" != "200" ]]; then
   echo "FAIL (HTTP $code)"
   exit 1
@@ -42,7 +43,8 @@ for path in "${PATHS[@]}"; do
   path="${path#/}"
   url="$BASE/$path"
   echo -n "  $path ... "
-  code="$(curl -sf -o /dev/null -w '%{http_code}' "$url" 2>/dev/null || curl -s -o /dev/null -w '%{http_code}' "$url" || echo "000")"
+  code="$(curl -sS -o /dev/null -w '%{http_code}' "$url" 2>/dev/null || true)"
+  code="${code:-000}"
   if [[ "$code" == "404" ]]; then
     echo "FAIL (404 — nginx/gateway routing broken)"
     failed=1

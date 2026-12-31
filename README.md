@@ -1,4 +1,4 @@
-# Decomposition Pattern v2.2 — Adaptive AI Product Ensemble
+# Decomposition Pattern v2.4 — Adaptive AI Product Ensemble
 
 Мультиагентный фреймворк спецификационной разработки и верификации ПО: 15 специализированных ролей, детерминированные Node-валидаторы архитектуры и состояния (`< 1` с, `0` токенов LLM) и интеграция с **OpenSpec v2.4.2** для **49 AI-сред**. Ведёт проект от ТЗ и конституционных инвариантов (`PRODUCT.md`, `DESIGN.md`, `SECURITY.md`) до протестированного и собранного продукта — для веба, серверных API, кроссплатформенных консольных утилит и десктопных приложений (macOS, Linux, Windows).
 
@@ -11,7 +11,7 @@
 
 ## Какие проблемы AI-разработки решает фреймворк
 
-1. **Зелёные юнит-тесты в изоляции не ловят поломки на стыках.** Агент часто пишет код, где локальные тесты проходят, но новое поле не протянуто через `api-gateway` или IPC-мост, соседние модули используют разные значения одного справочника (`city-msk` против `moscow`), а повторная доставка события списывает баланс или индексирует файл дважды. Фреймворк отсекает этот класс ошибок с двух сторон: до кода [clarify-gate.md](build-product/references/clarify-gate.md) фиксирует владельца данных, единый словарь и `dedup_key`, а после кода `12-verifier` проверяет дифф по 5 сквозным проходам (`Wiring`, `Emission`, `Threading`, `Dedup`, `Evidence`).
+1. **Зелёные юнит-тесты в изоляции не ловят поломки на стыках.** Агент часто пишет код, где локальные тесты проходят, но новое поле не протянуто через `api-gateway` или IPC-мост, соседние модули используют разные форматы ключей одного справочника (отображаемое имя вместо канонического ID), а повторная доставка события списывает баланс или индексирует файл дважды. Фреймворк отсекает этот класс ошибок с двух сторон: до кода [clarify-gate.md](build-product/references/clarify-gate.md) фиксирует владельца данных, единый словарь, batch-контракты и `dedup_key`, а после кода `12-verifier` проверяет дифф по 5 сквозным проходам (`Wiring`, `Emission`, `Threading`, `Dedup`, `Evidence`).
 2. **Текстовые инструкции нарушаются при росте контекста.** В длинной сессии модель склонна перепрыгивать согласования, оставлять `TODO` или выдавать самопроверку за независимое ревью. Переходы между 18 фазами и контракты сервисов/модулей контролируются программами `validate:state` (`< 50` мс) и `validate:arch` (`< 1` с) с понятной диагностикой по конкретному файлу и полю.
 3. **Параллельные агенты переполняют окно оркестратора.** Авторы работают в изолированных `git worktrees`, сохраняют код и спеки на диск, пишут одну строку в журнал [.project/board.md](.project/board.md.example) и возвращают координатору ответ не длиннее `15` строк (`STATUS | ARTIFACTS | PROOF | BOARD | BLOCKERS`).
 
@@ -43,8 +43,8 @@
 
 ## Четыре контура контроля качества
 
-- **До написания кода (`/investigate-feature` + `9-dim Clarify Gate`):** закрытие 9 измерений неоднозначности (точка входа HTTP/IPC/CLI, system-of-record, источник identity, порядок событий, `dedup_key`, границы числовых лимитов, единый словарь кодов, терминальные ветки с попытки №1, атомарность записи) и привязка рисков к путям тестов в `edge_cases[]`.
-- **Детерминированный граф архитектуры (`validate:arch:design`, `validate:arch`, `render:arch`):** проверка `docs/*/`, `services/*/` и `modules/*/service-map.yaml` по правилам `DET-001..006`, `DET-010`, `DET-016` (запрет синхронных циклов, общих БД/схем, событий без издателя или `dedup_key`, `TODO`-заглушек и просроченных `scope`-исключений, двусторонняя сверка со `state.services[]`) и автогенерация `docs/architecture-map.html` (с отрисовкой HTTP Gateway или `Desktop UI / IPC Bridge`).
+- **До написания кода (`/investigate-feature` + `11-dim Clarify Gate`):** закрытие 11 измерений неоднозначности (точка входа HTTP/IPC/CLI, system-of-record, источник identity, порядок событий, `dedup_key` и ретраи `pending`, границы числовых лимитов, единый словарь кодов, терминальные ветки с попытки №1, атомарность записи, batch RPC против N+1 и кэширование неизменяемых ответов между ретраями) и привязка рисков к путям тестов в `edge_cases[]`.
+- **Детерминированный граф архитектуры (`validate:arch:design`, `validate:arch`, `scaffold:maps`, `render:arch`):** проверка `docs/*/`, `services/*/` и `modules/*/service-map.yaml` (транспорт `http` / `grpc` / `ipc`, опциональный `api-gateway`, авто-`WARN` на существующие нетронутые каталоги в `brownfield` без лишних ключей, блокировка корневых заглушек, пустых болванок и 0 карт в мультисервисных репо, плюс `DET-007` сверка объявленных топиков и `write_path: outbox` с реальным кодом сервиса) по правилам `DET-001..007`, `DET-010`, `DET-016` и автогенерация `docs/architecture-map.html`.
 - **Детерминированный контроль состояния (`validate:state`):** исполняет схему [templates/project-state.schema.json](templates/project-state.schema.json) и правила `STATE-001..004` — блокирует пропуск гейтов, обход UI/IPC-тестов через `tests.frontend = "na"` на `fullstack`/`desktop` и ложный `reviewMode: "independent"` в односессионных средах.
 - **Независимая верификация и безопасная запись (`12-verifier`, `13-checker`, `agent-contract.md`):** свежий субагент прогоняет 5 Conformance Passes, замеряет целевые метрики из `state.targets` (`apiP95Ms`, `pageLoadMs`, `consoleErrors`) и проверяет холодный старт бинарника на smoke-гейте, сверяет код с `PRODUCT.md` / `DESIGN.md` / `SECURITY.md`, а перед деплоем и миграциями требует явный план проверки и отката ([agent-contract.md](build-product/references/agent-contract.md)).
 
@@ -53,8 +53,8 @@
 ## Поддержка 49 AI-сред и роль OpenSpec
 
 Список платформ в [platforms/registry.json](platforms/registry.json) делится на два честных уровня исполнения:
-- **Tier 1 — полный ансамбль с субагентами (`subagent` / `task-tool`):** `Claude Code`, `Cursor`, `Antigravity`, `Codex`, `Devin Desktop`, `OpenCode` и другие среды с порождением изолированных субагентов. Поддерживают параллельные волны в `git worktrees` (до 4 агентов) и независимую верификацию в чистом контексте (`reviewMode: "independent"`). *(Среды с последовательными субагентами вроде `Cline`, `Gemini CLI`, `Roo Code`, `Kilo Code` также дают чистый контекст `"independent"`, но выполняют волны последовательно.)*
-- **Tier 2 — односессионный режим (`skill-only` / `slash-command` → `inline-role`):** остальные среды из реестра. Оркестратор переключает роли последовательно в одной сессии, а `validate:state` требует честную отметку `reviewMode: "self-only"`.
+- **Tier 1 — полный ансамбль с субагентами (`subagent` / `task-tool`):** `Claude Code`, `Cursor`, `Antigravity`, `Codex`, `Devin Desktop`, `OpenCode` и другие среды с порождением изолированных субагентов. Поддерживают параллельные волны в `git worktrees` (до 4 агентов) и независимую верификацию в чистом контексте (`reviewMode: "independent"`). *(Среды с последовательными субагентами вроде `Cline`, `Gemini CLI`, `Zoo Code (Roo Code)`, `Kilo Code` также дают чистый контекст `"independent"`, но выполняют волны последовательно.)*
+- **Tier 2 — односессионный режим (`skill-only` → `inline-role`):** остальные среды из реестра. Оркестратор переключает роли последовательно в одной сессии, а `validate:state` требует честную отметку `reviewMode: "self-only"`.
 
 **Автономность от OpenSpec:** по умолчанию `setup` инициализирует `@fission-ai/openspec@^2.4.2`. Если OpenSpec не нужен, флаг `--skip-openspec` переключает оркестратор на работу через `docs/` — скрипты `validate:state`, `validate:arch` и `render:arch` не зависят от OpenSpec CLI.
 
@@ -87,7 +87,8 @@ npm run setup -- --tool cursor --clean
 | `npm run validate` | Проверка `registry.json`, `.gitignore`, шаблона `state.json.example`, паритета OpenSpec и Markdown-ссылок |
 | `npm run validate:state` | Проверка `.project/state.json` + `runtime.json` (`STATE-001..004`, `< 50` мс) |
 | `npm run validate:arch:design` | Проверка `service-map.yaml` на этапе проектирования до написания тестов |
-| `npm run validate:arch` | Полная проверка `service-map.yaml` и наличия тест-файлов `edge_cases[]` (`DET-001..016`, `< 1` с) |
+| `npm run validate:arch` | Полная проверка `service-map.yaml`, `edge_cases[]` и проводки топиков/outbox в коде (`DET-001..007`, `DET-010`, `DET-016`, `< 1` с) |
+| `npm run scaffold:maps` | Быстрая генерация стартовых `service-map.yaml` для существующих сервисов/модулей в `brownfield` |
 | `npm run render:arch` | Автогенерация `docs/architecture-map.html` из `service-map.yaml` |
 | `npm run benchmark` | Детерминированный прогон контрольных кейсов валидаторов и рендерера |
 | `npm run openspec:validate` | `openspec validate --all --strict --report findings` |
@@ -122,6 +123,20 @@ flowchart LR
 ```
 
 Карта маршрутов и всех 15 ролей: [AGENTS.md](AGENTS.md) · Протокол координации: [platforms/delegation/ensemble.md](platforms/delegation/ensemble.md) · Стейт-машина: [build-product/orchestrator-playbook.md](build-product/orchestrator-playbook.md) · Плейбуки: [playbooks/](playbooks/).
+
+---
+
+## Внешний бенчмарк (`spec-driven-microservices-bench`)
+
+Фреймворк проверен через 11 изолированных прогонов на [krus210/spec-driven-microservices-bench](https://github.com/krus210/spec-driven-microservices-bench) (`freelance-marketplace`, 12 Go-микросервисов) с контролируемым A/B по эволюции `v2.2 → v2.3 → v2.4` без переобучения на стенд:
+
+| Модель (один и тот же базовый коммит `start_agents`) | `v2.2` | `v2.3` / `v2.4` | Время / цена |
+|---|---|---|---|
+| `Gemini Neon (XHigh)` · Antigravity | `8.0` / `85.7%` | **`9.0` / `97.6%`** (`20.5/21`, 5 карт) | `22м 20с` · подписка |
+| `deepseek-v4.1-flash-free` · OpenCode | `7.5` / `78.6%` | **`8.0` / `88.1%`** (`18.5/21`, 28 тестов) | `18м 52с` · `$0` |
+| `Gemini Hydrogen (Low)` · Antigravity | `3.0` / `40.5%` | **`5.5` / `69.0%`** (`14.5/21`, остатки пойманы `exit 1`) | `5м 34с` · подписка |
+
+На ретроспективной проверке всех 10 кодовых прогонов валидаторы `v2.4` дали `0` ложных срабатываний на `5/5` рабочих решений и поймали `5/5` битых/неполных за `< 100` мс. Подробности и ветки кода: [evals/spec-driven-microservices-bench-report.md](evals/spec-driven-microservices-bench-report.md) и [evals/series-d-ledger.md](evals/series-d-ledger.md) *(каталоги `benchmarks/` и `evals/` исключаются при переносе в целевые проекты)*.
 
 ---
 

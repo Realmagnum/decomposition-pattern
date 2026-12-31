@@ -34,7 +34,6 @@ export function resolveToolId(registry, rawId) {
 const delegationFile = {
   'task-tool': 'task-tool.md',
   subagent: 'subagent.md',
-  'slash-command': 'slash-command.md',
   'skill-only': 'skill-only.md',
 };
 
@@ -102,7 +101,7 @@ function investigateFeatureSkillBody(tool) {
 name: investigate-feature
 description: >-
   Read-only pre-code feature investigation for existing multi-service projects:
-  9-dimension clarify-gate, event/dedup tracing, sequence diagram, and edge_cases[] plan.
+  11-dimension clarify-gate, event/dedup tracing, sequence diagram, and edge_cases[] plan.
   Use when user invokes /investigate-feature or asks to plan a cross-service feature.
 ---
 

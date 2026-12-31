@@ -6,7 +6,7 @@ Build clickable UI prototype with mock data. Fast iteration for customer review 
 
 ## Constraints
 
-- Copy scaffold **whole**: `rsync -a templates/prototype/ prototype/` (do not recreate config files manually)
+- Copy scaffold **whole** (cross-platform: `node -e "require('fs').cpSync('templates/prototype', 'prototype', { recursive: true })"` or `rsync -a templates/prototype/ prototype/` on Unix; do not recreate config files manually)
 - Tailwind utility classes only (no CSS Modules at prototype stage)
 - All data in `src/data/mock.ts`
 - One page component per route in `docs/pages-spec.md`
@@ -37,9 +37,9 @@ Do **not** add `postcss.config.js` or `@tailwind base/components/utilities` (Tai
 ```
 You are the Prototype Designer. Do NOT communicate with the user.
 
-1. Copy templates/prototype/ to prototype/ whole:
-   rsync -a templates/prototype/ prototype/
-   (preserve vite.config.ts, src/index.css, src/main.tsx — Tailwind v4 chain)
+1. Copy templates/prototype/ to prototype/ whole (cross-platform):
+   node -e "require('fs').cpSync('templates/prototype', 'prototype', { recursive: true })"
+   (or rsync -a templates/prototype/ prototype/ on Unix; preserve vite.config.ts, src/index.css, src/main.tsx — Tailwind v4 chain)
 2. Read docs/pages-spec.md — create one page per route in prototype/src/pages/
 3. Create shared layout (header, sidebar if needed) in prototype/src/components/
 4. Populate prototype/src/data/mock.ts with realistic sample data

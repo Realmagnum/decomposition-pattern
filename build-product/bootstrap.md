@@ -10,7 +10,7 @@ npm run setup -- --tool cursor --clean
 
 ## Supported platforms
 
-Aligned with **OpenSpec v2.4.2** `openspec init --tools` (47+ tools + `agents` universal target) — see [platforms/registry.json](../platforms/registry.json).
+Aligned with **OpenSpec v2.4.2** `openspec init --tools` (49 curated tools including `agents` universal target) — see [platforms/registry.json](../platforms/registry.json).
 
 - Alias: `windsurf` → `devin` (Devin Desktop)
 - Retired: `amazon-q` → use `kiro`

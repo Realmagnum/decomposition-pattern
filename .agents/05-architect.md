@@ -8,6 +8,8 @@ Design bounded-context architecture using DDD according to `state.profile.topolo
 
 - Isolated data ownership — no cross-context FK (`DB-per-service` in `microservices`; isolated `schema-per-module` in `modular-monolith`)
 - UUID primary keys, `snake_case` columns (unless brownfield schema dictates otherwise)
+- Avoid N+1 sync RPC loops when downstream contracts expose batch/bulk RPCs, and persist immutable upstream enrichment outputs across retry/re-orchestration flows instead of re-calling upstream services
+- In `brownfield` mode, list only modified/in-scope units (including `api-gateway` when public HTTP routes change) in `state.services[]` — untouched existing repo directories referenced in `dependencies.sync` automatically downgrade from `BLOCK` to `WARN` (or run `npm run scaffold:maps` to map all units)
 - Follow approved stack in `docs/tech-stack.md` (PostgreSQL 15+ by default)
 - Reference patterns in `playbooks/03-architecture.md`
 - Do not talk to user — orchestrator auto-gates when `architecture.md` is complete

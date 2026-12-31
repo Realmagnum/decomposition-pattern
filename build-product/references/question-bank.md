@@ -1,6 +1,6 @@
 # Question Bank — System Analyst
 
-Orchestrator uses these questions during Discovery (phases 1–3). Adapt to project context; skip irrelevant ones.
+Orchestrator uses these questions during Discovery. Adapt to project context (`fullstack`, `desktop`, `api-only`, `cli-worker`); skip irrelevant ones.
 
 ## Product vision
 
@@ -12,7 +12,7 @@ Orchestrator uses these questions during Discovery (phases 1–3). Adapt to proj
 
 ## User roles
 
-6. Какие роли пользователей exist (admin, manager, operator, guest)?
+6. Какие роли пользователей существуют (admin, manager, operator, guest)?
 7. Чем права ролей отличаются? Есть ли иерархия?
 8. Нужна ли регистрация / приглашения / SSO?
 9. Нужен ли audit log действий пользователей?
@@ -60,11 +60,11 @@ Orchestrator uses these questions during Discovery (phases 1–3). Adapt to proj
 33. Какие отчёты и метрики нужны?
 34. Real-time статистика или batch?
 
-## Deployment (orchestrator asks after prototype)
+## Deployment & Packaging (orchestrator asks at batch_approvals)
 
-35. Локальный запуск или удалённый сервер?
-36. Есть ли SSH-доступ к серверу?
-37. Нужен ли CI/CD?
+35. Для web/API: локальный запуск или удалённый сервер? Есть ли SSH-доступ и домен?
+36. Для desktop/CLI: какие целевые ОС нужны (`macos`, `linux`, `windows`), какой shell/toolkit и нужна ли подпись бинарников?
+37. Нужны ли брокер сообщений, S3/локальное хранилище и CI/CD?
 
 ## Follow-up triggers
 
